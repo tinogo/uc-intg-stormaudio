@@ -11,6 +11,16 @@ _Changes in the next release_
 
 ---
 
+## [0.27.6](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.27.5...v0.27.6) (2026-11-30)
+
+
+### Miscellaneous
+
+* **deps:** bump astral-sh/setup-uv from 10.3.3 to 10.4.0 in the github-actions group ([#204](https://github.com/tinogo/uc-intg-stormaudio/issues/204)) ([7d442f7](https://github.com/tinogo/uc-intg-stormaudio/commit/7d442f7970e30b8142f91e2787526fce78101529))
+* **deps:** consistently use uv sync --locked resp. --frozen ([2dff875](https://github.com/tinogo/uc-intg-stormaudio/commit/2dff875b26ef47c782f19b0354da2ea770ae7397))
+* reduce the bundle size ([ea798e0](https://github.com/tinogo/uc-intg-stormaudio/commit/ea798e0376a885c9ee1349e3bf0f74b8785be180))
+* remove an unused file ([a30cf37](https://github.com/tinogo/uc-intg-stormaudio/commit/a30cf377462d0a28656cea6da70e1ef9507b21f0))
+
 ## [0.27.5](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.27.4...v0.27.5) (2026-11-19)
 
 
