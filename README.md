@@ -146,7 +146,7 @@ The major changes found in each new release are listed in the [changelog](https:
 
 2. Install dependencies:
    ```bash
-   uv sync
+   uv sync --locked
    ```
 
 3. Install the git-hooks:

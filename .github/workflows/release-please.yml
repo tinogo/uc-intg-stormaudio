@@ -44,7 +44,7 @@ jobs:
 
       - name: Install the dependencies
         if: ${{ steps.release.outputs.release_created }}
-        run: uv sync
+        run: uv sync --locked
 
       - name: Get version and id
         if: ${{ steps.release.outputs.release_created }}

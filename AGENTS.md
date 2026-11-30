@@ -5,7 +5,7 @@
 The project requires Python 3.14+ and `uv`. Install the development dependencies with:
 
 ```bash
-uv sync
+uv sync --locked
 ```
 
 Run the same checks as CI:

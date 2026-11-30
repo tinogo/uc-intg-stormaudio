@@ -11,12 +11,12 @@
 Install all code linting tools:
 
 ```shell
-uv sync
+uv sync --locked
 ```
 
 ### Verify
 
-The following tests are run as GitHub action for each push on the main branch and for pull requests.
+The following tests are run as GitHub Action for each push on the main branch and for pull requests.
 They can also be run anytime on a local developer machine:
 
 ```shell

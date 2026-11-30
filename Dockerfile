@@ -6,7 +6,7 @@ WORKDIR /app
 RUN mkdir /config
 
 COPY ./pyproject.toml ./uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --frozen --no-dev --no-install-project
 ENV PATH="/app/.venv/bin:$PATH"
 
 COPY driver.json .
