@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.28.1](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.0...v0.28.1) (2026-12-01)
+
+
+### Miscellaneous
+
+* set the VALUE-feature for the Number-Entity explicitly ([a22814f](https://github.com/tinogo/uc-intg-stormaudio/commit/a22814f37efb3ced36280550ece551a468367eed))
+
 ## [0.28.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.27.6...v0.28.0) (2026-12-01)
 
 
