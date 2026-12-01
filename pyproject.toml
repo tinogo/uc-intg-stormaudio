@@ -1,6 +1,6 @@
 [project]
 name = "uc-intg-stormaudio"
-version = "0.28.0"
+version = "0.28.1"
 description = "Unfolded Circle Integration StormAudio"
 readme = "README.md"
 requires-python = ">=3.14"
