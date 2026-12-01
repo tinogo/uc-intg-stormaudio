@@ -16,7 +16,7 @@ if not __package__:
     # relative import would fail. Add it manually before importing.
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from uc_intg_stormaudio import main  # pylint: disable=wrong-import-position
+from uc_intg_stormaudio import main
 
 if __name__ == "__main__":
     main()

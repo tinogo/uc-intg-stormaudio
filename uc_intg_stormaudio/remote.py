@@ -1,5 +1,3 @@
-# pylint: disable=duplicate-code
-
 """
 Remote Entity.
 
@@ -78,7 +76,7 @@ class StormAudioRemote(Remote, Entity):
 
         self.subscribe_to_device(device)
 
-    async def handle_command(  # pylint: disable=too-many-branches
+    async def handle_command(
         self,
         entity: Remote,
         cmd_id: str,
@@ -147,7 +145,7 @@ class StormAudioRemote(Remote, Entity):
 
             return StatusCodes.OK
 
-        except Exception as ex:  # pylint: disable=broad-exception-caught
+        except Exception as ex:
             _LOG.error("Error executing command %s: %s", cmd_id, ex)
             return StatusCodes.BAD_REQUEST
 
@@ -156,13 +154,13 @@ class StormAudioRemote(Remote, Entity):
             if command in self._command_map:
                 await self._command_map[command]()
             elif isinstance(command, str) and command.startswith(_PRESET_CMD_PREFIX):
-                preset_name = command[len(_PRESET_CMD_PREFIX) :]  # noqa: E203
+                preset_name = command[len(_PRESET_CMD_PREFIX) :]
                 await self._device.preset_x(preset_name)
             elif isinstance(command, str) and command.startswith(_SOURCE_CMD_PREFIX):
-                source_name = command[len(_SOURCE_CMD_PREFIX) :]  # noqa: E203
+                source_name = command[len(_SOURCE_CMD_PREFIX) :]
                 await self._device.select_source(source_name)
             elif isinstance(command, str) and command.startswith(_VOLUME_CMD_PREFIX):
-                volume = int(command[len(_VOLUME_CMD_PREFIX) :])  # noqa: E203
+                volume = int(command[len(_VOLUME_CMD_PREFIX) :])
                 await self._device.volume_x(volume)
             else:
                 await self._device.custom_command(command)

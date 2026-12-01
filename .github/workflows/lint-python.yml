@@ -20,14 +20,8 @@ jobs:
       - name: Install the dependencies
         run: uv sync --locked
 
-      - name: Run Pylint
-        run: uv run -m pylint uc_intg_stormaudio
-
-      - name: Run flake8
-        run: uv run -m flake8 uc_intg_stormaudio --count --show-source --statistics
-
-      - name: Check import sorting
-        run: uv run -m isort uc_intg_stormaudio/. --check --verbose
+      - name: Run Ruff
+        run: uv run ruff check
 
       - name: Check code format
-        run: uv format --check
+        run: uv run ruff format --check

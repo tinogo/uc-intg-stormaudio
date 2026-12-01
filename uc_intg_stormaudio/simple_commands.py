@@ -4,7 +4,7 @@ This module provides a map of simple commands to their corresponding methods in 
 :license: Mozilla Public License Version 2.0, see LICENSE for more details.
 """
 
-from typing import Callable
+from collections.abc import Callable
 
 from uc_intg_stormaudio.const import (
     SimpleCommands,

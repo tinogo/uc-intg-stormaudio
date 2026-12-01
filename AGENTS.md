@@ -8,22 +8,18 @@ The project requires Python 3.14+ and `uv`. Install the development dependencies
 uv sync --locked
 ```
 
-Run the same checks as CI:
+Run the same checks as CI (Ruff handles linting, import sorting, and formatting):
 
 ```bash
-uv run -m pylint uc_intg_stormaudio
-uv run -m flake8 uc_intg_stormaudio --count --show-source --statistics
-uv run -m isort uc_intg_stormaudio/. --check --verbose
-uv format --check
+uv run ruff check
+uv run ruff format --check
 ```
 
-To check one changed module, pass its path to each tool, for example:
+To apply fixes and formatting, use `uv run ruff check --fix` and `uv run ruff format`. For a focused check of one module, pass its path, for example:
 
 ```bash
-uv run -m pylint uc_intg_stormaudio/device.py
-uv run -m flake8 uc_intg_stormaudio/device.py --count --show-source --statistics
-uv run -m isort uc_intg_stormaudio/device.py --check --verbose
-uv format --check uc_intg_stormaudio/device.py
+uv run ruff check uc_intg_stormaudio/device.py
+uv run ruff format --check uc_intg_stormaudio/device.py
 ```
 
 There is no automated test suite in the repository. For an end-to-end development run, use `docker compose up --remove-orphans --build --watch --pull=always` to start the integration with the Unfolded Circle Core Simulator and the TCP echo server.
@@ -40,7 +36,7 @@ Run the driver locally with `uv run python3 uc_intg_stormaudio` or `uv run pytho
 
 ## Repository conventions
 
-- Follow `docs/code_guidelines.md`: use double quotes and keep lines within 120 characters. Import ordering is configured in `setup.cfg`; format with `uv format`.
+- Follow `docs/code_guidelines.md` and the Ruff-enforced style (configured under `[tool.ruff]` in `pyproject.toml`): double-quoted strings, Ruff's line length, and import ordering checked by Ruff's isort rules. Format with `uv run ruff format`.
 - Use `StormAudioDeviceAttributes` as the shared source of current device state. When adding a protocol response, update that state in the response handler and push an update so subscribed entities stay synchronized.
 - When adding a select or sensor type, extend its `StrEnum` and corresponding configuration map; entity construction is already registered for every enum member in `__init__.py`.
 - When adding or removing a dependency, use `uv add` or `uv remove` and commit the updated `uv.lock`. Docker images install dependencies from `pyproject.toml` and `uv.lock`.
