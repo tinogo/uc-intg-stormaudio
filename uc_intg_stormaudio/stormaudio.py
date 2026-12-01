@@ -59,7 +59,7 @@ class StormAudioClient:
 
         try:
             return await asyncio.wait_for(future, timeout=timeout)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             _LOG.warning("[%s] Timeout waiting for response: %s", self.log_id, pattern)
             if (pattern, future, prefix_match) in self._waiters:
                 self._waiters.remove((pattern, future, prefix_match))
@@ -94,5 +94,5 @@ class StormAudioClient:
             if message_handler:
                 try:
                     message_handler(message)
-                except Exception as ex:  # pylint: disable=broad-exception-caught
+                except Exception as ex:
                     _LOG.error("Error handling message %s: %s", message, ex)

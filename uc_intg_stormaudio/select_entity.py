@@ -8,7 +8,7 @@ import logging
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Generic, Literal, TypeVar, cast
+from typing import Any, Literal, cast
 
 from ucapi import EntityTypes, Select, StatusCodes
 from ucapi.select import Attributes as SelectAttr
@@ -26,7 +26,6 @@ _LOG = logging.getLogger(Loggers.SELECT)
 
 
 SelectOption = str | int
-OptionT = TypeVar("OptionT", bound=SelectOption)
 
 
 class SelectType(StrEnum):
@@ -54,7 +53,7 @@ class CommandMode(StrEnum):
 
 
 @dataclass(frozen=True)
-class SelectEntityConfig(Generic[OptionT]):
+class SelectEntityConfig[OptionT: SelectOption]:
     """Defines all behavior required to build and handle a select entity."""
 
     name: str

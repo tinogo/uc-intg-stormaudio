@@ -5,9 +5,10 @@ Sensor Entity.
 """
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Callable
+from typing import Any
 
 from ucapi import EntityTypes, Sensor
 from ucapi.sensor import Attributes as SensorAttr
@@ -346,7 +347,7 @@ SENSOR_ENTITY_CONFIG: dict[SensorType, SensorEntityConfig] = {
 }
 
 
-class StormAudioSensor(Sensor, Entity):  # pylint: disable=too-few-public-methods
+class StormAudioSensor(Sensor, Entity):
     """Sensor for the StormAudio ISPs."""
 
     def __init__(self, device: StormAudioDevice, sensor_type: SensorType):

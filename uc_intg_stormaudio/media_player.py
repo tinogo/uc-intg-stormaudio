@@ -1,5 +1,3 @@
-# pylint: disable=duplicate-code
-
 """
 Media Player Entity.
 
@@ -7,7 +5,8 @@ Media Player Entity.
 """
 
 import logging
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from ucapi import EntityTypes, MediaPlayer, StatusCodes, media_player
 from ucapi.media_player import Attributes as MediaAttr
@@ -151,7 +150,7 @@ class StormAudioMediaPlayer(MediaPlayer, Entity):
 
             return StatusCodes.OK
 
-        except Exception as ex:  # pylint: disable=broad-exception-caught
+        except Exception as ex:
             _LOG.error("Error executing command %s: %s", cmd_id, ex)
             return StatusCodes.BAD_REQUEST
 

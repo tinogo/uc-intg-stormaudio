@@ -1,7 +1,7 @@
 import asyncio
 import os
 from asyncio import StreamWriter
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
 
 
 async def readlines(reader: asyncio.StreamReader) -> AsyncIterator[bytes]:

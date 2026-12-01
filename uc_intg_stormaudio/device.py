@@ -1,5 +1,3 @@
-# pylint: disable=too-many-lines
-
 """
 Device Communication Module.
 
@@ -88,16 +86,14 @@ class StormAudioDevice(PersistentConnectionDevice):
                     error,
                 )
 
-    async def maintain_connection(self) -> None:  # pylint: disable=too-many-statements
-        """Maintain the connection."""  # noqa: D202
+    async def maintain_connection(self) -> None:
+        """Maintain the connection."""
 
-        # pylint: disable=too-many-branches,too-many-locals,too-many-statements
         def message_handler(message: str) -> None:
             match message:
                 case message if message.startswith(StormAudioResponses.AUDIO_FORMAT_X):
                     self.device_attributes.audio_format = message[
-                        len(StormAudioResponses.AUDIO_FORMAT_X)
-                        + 1 : -1  # noqa: E203
+                        len(StormAudioResponses.AUDIO_FORMAT_X) + 1 : -1
                     ]
                     self._update_attributes()
 
@@ -105,21 +101,19 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.AUDIO_SAMPLE_RATE_X
                 ):
                     self.device_attributes.audio_sample_rate = message[
-                        len(StormAudioResponses.AUDIO_SAMPLE_RATE_X)
-                        + 1 : -1  # noqa: E203
+                        len(StormAudioResponses.AUDIO_SAMPLE_RATE_X) + 1 : -1
                     ]
                     self._update_attributes()
 
                 case message if message.startswith(StormAudioResponses.AUDIO_STREAM_X):
                     self.device_attributes.audio_stream = message[
-                        len(StormAudioResponses.AUDIO_STREAM_X)
-                        + 1 : -1  # noqa: E203
+                        len(StormAudioResponses.AUDIO_STREAM_X) + 1 : -1
                     ]
                     self._update_attributes()
 
                 case message if message.startswith(StormAudioResponses.DOLBY_MODE_X):
                     dolby_mode, *_tail = json.loads(
-                        message[len(StormAudioResponses.DOLBY_MODE_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.DOLBY_MODE_X) :]
                     )
                     self.device_attributes.dolby_mode_id = dolby_mode
                     self._update_attributes()
@@ -146,7 +140,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_1_INPUT_X
                 ):
                     hdmi_input_name, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_INPUT_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_1_INPUT_X) :]
                     )
 
                     self.device_attributes.hdmi_1.update(
@@ -158,7 +152,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_1_TIMING_X
                 ):
                     hdmi_timing, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_TIMING_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_1_TIMING_X) :]
                     )
 
                     self.device_attributes.hdmi_1.update({"timing": hdmi_timing})
@@ -169,9 +163,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                 ):
                     hdmi_copy_protection, *_tail = json.loads(
                         message[
-                            len(
-                                StormAudioResponses.VIDEO_HDMI_1_COPY_PROTECTION_X
-                            ) :  # noqa: E203
+                            len(StormAudioResponses.VIDEO_HDMI_1_COPY_PROTECTION_X) :
                         ]
                     )
 
@@ -184,7 +176,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_1_COLOR_SPACE_X
                 ):
                     hdmi_color_space, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_COLOR_SPACE_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_1_COLOR_SPACE_X) :]
                     )
 
                     self.device_attributes.hdmi_1.update(
@@ -196,7 +188,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_1_COLOR_DEPTH_X
                 ):
                     hdmi_color_depth, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_COLOR_DEPTH_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_1_COLOR_DEPTH_X) :]
                     )
 
                     self.device_attributes.hdmi_1.update(
@@ -208,7 +200,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_1_MODE_X
                 ):
                     hdmi_mode, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_MODE_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_1_MODE_X) :]
                     )
 
                     self.device_attributes.hdmi_1.update({"mode": hdmi_mode})
@@ -218,7 +210,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_1_HDR_X
                 ):
                     hdmi_hdr, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_HDR_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_1_HDR_X) :]
                     )
 
                     self.device_attributes.hdmi_1.update({"hdr": hdmi_hdr})
@@ -228,7 +220,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_2_INPUT_X
                 ):
                     hdmi_input_name, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_INPUT_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_2_INPUT_X) :]
                     )
 
                     self.device_attributes.hdmi_2.update({"input": hdmi_input_name})
@@ -238,7 +230,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_2_TIMING_X
                 ):
                     hdmi_timing, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_TIMING_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_2_TIMING_X) :]
                     )
 
                     self.device_attributes.hdmi_2.update({"timing": hdmi_timing})
@@ -249,9 +241,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                 ):
                     hdmi_copy_protection, *_tail = json.loads(
                         message[
-                            len(
-                                StormAudioResponses.VIDEO_HDMI_2_COPY_PROTECTION_X
-                            ) :  # noqa: E203
+                            len(StormAudioResponses.VIDEO_HDMI_2_COPY_PROTECTION_X) :
                         ]
                     )
 
@@ -264,7 +254,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_2_COLOR_SPACE_X
                 ):
                     hdmi_color_space, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_COLOR_SPACE_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_2_COLOR_SPACE_X) :]
                     )
 
                     self.device_attributes.hdmi_2.update(
@@ -276,7 +266,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_2_COLOR_DEPTH_X
                 ):
                     hdmi_color_depth, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_COLOR_DEPTH_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_2_COLOR_DEPTH_X) :]
                     )
 
                     self.device_attributes.hdmi_2.update(
@@ -288,7 +278,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_2_MODE_X
                 ):
                     hdmi_mode, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_MODE_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_2_MODE_X) :]
                     )
 
                     self.device_attributes.hdmi_2.update({"mode": hdmi_mode})
@@ -298,7 +288,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.VIDEO_HDMI_2_HDR_X
                 ):
                     hdmi_hdr, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_HDR_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VIDEO_HDMI_2_HDR_X) :]
                     )
 
                     self.device_attributes.hdmi_2.update({"hdr": hdmi_hdr})
@@ -309,9 +299,7 @@ class StormAudioDevice(PersistentConnectionDevice):
 
                 case message if message.startswith(StormAudioResponses.INPUT_LIST_X):
                     input_name, input_id, *_tail = json.loads(
-                        fix_json(
-                            message[len(StormAudioResponses.INPUT_LIST_X) :]  # noqa: E203
-                        )
+                        fix_json(message[len(StormAudioResponses.INPUT_LIST_X) :])
                     )
 
                     self.device_attributes.sources.update({input_name: input_id})
@@ -322,16 +310,14 @@ class StormAudioDevice(PersistentConnectionDevice):
 
                 case message if message.startswith(StormAudioResponses.INPUT_X):
                     source_id, *_tail = json.loads(
-                        fix_json(
-                            message[len(StormAudioResponses.INPUT_X) :]  # noqa: E203
-                        )
+                        fix_json(message[len(StormAudioResponses.INPUT_X) :])
                     )
                     self.device_attributes.source_id = source_id
                     self._update_attributes()
 
                 case message if message.startswith(StormAudioResponses.LOUDNESS_X):
                     loudness, *_tail = json.loads(
-                        message[len(StormAudioResponses.LOUDNESS_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.LOUDNESS_X) :]
                     )
                     self.device_attributes.loudness_mode_id = loudness
                     self._update_attributes()
@@ -347,9 +333,7 @@ class StormAudioDevice(PersistentConnectionDevice):
 
                 case message if message.startswith(StormAudioResponses.PRESET_LIST_X):
                     preset_name, preset_id, *_tail = json.loads(
-                        fix_json(
-                            message[len(StormAudioResponses.PRESET_LIST_X) :]  # noqa: E203
-                        )
+                        fix_json(message[len(StormAudioResponses.PRESET_LIST_X) :])
                     )
 
                     self.device_attributes.presets.update({preset_name: preset_id})
@@ -362,9 +346,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.PRESET_X
                 ) and not message.startswith(StormAudioResponses.PRESET_CUSTOM_X):
                     preset_id, *_tail = json.loads(
-                        fix_json(
-                            message[len(StormAudioResponses.PRESET_X) :]  # noqa: E203
-                        )
+                        fix_json(message[len(StormAudioResponses.PRESET_X) :])
                     )
                     self.device_attributes.preset_id = preset_id
                     self._update_attributes()
@@ -389,18 +371,14 @@ class StormAudioDevice(PersistentConnectionDevice):
 
                 case message if message.startswith(StormAudioResponses.SURROUND_MODE_X):
                     upmixer_mode_id, *_tail = json.loads(
-                        fix_json(
-                            message[len(StormAudioResponses.SURROUND_MODE_X) :]  # noqa: E203
-                        )
+                        fix_json(message[len(StormAudioResponses.SURROUND_MODE_X) :])
                     )
                     self.device_attributes.upmixer_mode_id = upmixer_mode_id
                     self._update_attributes()
 
                 case message if message.startswith(StormAudioResponses.ALLOWED_MODE_X):
                     actual_upmixer_mode_id, *_tail = json.loads(
-                        fix_json(
-                            message[len(StormAudioResponses.ALLOWED_MODE_X) :]  # noqa: E203
-                        )
+                        fix_json(message[len(StormAudioResponses.ALLOWED_MODE_X) :])
                     )
                     self.device_attributes.actual_upmixer_mode_id = (
                         actual_upmixer_mode_id
@@ -411,7 +389,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     # The UC remotes currently only support absolute volume scales.
                     # That's why we need to convert the relative values from the ISPs.
                     volume, *_tail = json.loads(
-                        message[len(StormAudioResponses.VOLUME_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.VOLUME_X) :]
                     )
                     absolute_volume = int(volume) + MAX_VOLUME
                     self.device_attributes.volume = absolute_volume
@@ -419,21 +397,21 @@ class StormAudioDevice(PersistentConnectionDevice):
 
                 case message if message.startswith(StormAudioResponses.BASS_X):
                     bass, *_tail = json.loads(
-                        message[len(StormAudioResponses.BASS_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.BASS_X) :]
                     )
                     self.device_attributes.bass = bass
                     self._update_attributes()
 
                 case message if message.startswith(StormAudioResponses.TREBLE_X):
                     treble, *_tail = json.loads(
-                        message[len(StormAudioResponses.TREBLE_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.TREBLE_X) :]
                     )
                     self.device_attributes.treble = treble
                     self._update_attributes()
 
                 case message if message.startswith(StormAudioResponses.BRIGHTNESS_X):
                     brightness, *_tail = json.loads(
-                        message[len(StormAudioResponses.BRIGHTNESS_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.BRIGHTNESS_X) :]
                     )
                     self.device_attributes.brightness = brightness
                     self._update_attributes()
@@ -442,7 +420,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.CENTER_ENHANCE_X
                 ):
                     center_enhance, *_tail = json.loads(
-                        message[len(StormAudioResponses.CENTER_ENHANCE_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.CENTER_ENHANCE_X) :]
                     )
                     self.device_attributes.center_enhance = center_enhance
                     self._update_attributes()
@@ -451,28 +429,28 @@ class StormAudioDevice(PersistentConnectionDevice):
                     StormAudioResponses.SURROUND_ENHANCE_X
                 ):
                     surround_enhance, *_tail = json.loads(
-                        message[len(StormAudioResponses.SURROUND_ENHANCE_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.SURROUND_ENHANCE_X) :]
                     )
                     self.device_attributes.surround_enhance = surround_enhance
                     self._update_attributes()
 
                 case message if message.startswith(StormAudioResponses.LFE_ENHANCE_X):
                     lfe_enhance, *_tail = json.loads(
-                        message[len(StormAudioResponses.LFE_ENHANCE_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.LFE_ENHANCE_X) :]
                     )
                     self.device_attributes.lfe_enhance = lfe_enhance
                     self._update_attributes()
 
                 case message if message.startswith(StormAudioResponses.AURO_PRESET_X):
                     auro_preset_id, *_tail = json.loads(
-                        message[len(StormAudioResponses.AURO_PRESET_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.AURO_PRESET_X) :]
                     )
                     self.device_attributes.auro_preset_id = auro_preset_id
                     self._update_attributes()
 
                 case message if message.startswith(StormAudioResponses.AURO_STRENGTH_X):
                     auro_strength, *_tail = json.loads(
-                        message[len(StormAudioResponses.AURO_STRENGTH_X) :]  # noqa: E203
+                        message[len(StormAudioResponses.AURO_STRENGTH_X) :]
                     )
                     self.device_attributes.auro_strength = auro_strength
                     self._update_attributes()
