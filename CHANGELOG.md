@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.28.2](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.1...v0.28.2) (2026-12-01)
+
+
+### Miscellaneous
+
+* set the readable "true" Option value explicitly ([69dcd48](https://github.com/tinogo/uc-intg-stormaudio/commit/69dcd481c2486c83872121ba6f20581cab3a8933))
+
 ## [0.28.1](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.0...v0.28.1) (2026-12-01)
 
 
