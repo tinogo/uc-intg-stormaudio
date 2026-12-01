@@ -11,6 +11,18 @@ _Changes in the next release_
 
 ---
 
+## [0.28.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.27.6...v0.28.0) (2026-12-01)
+
+
+### Features
+
+* Add number entity support ([#203](https://github.com/tinogo/uc-intg-stormaudio/issues/203)) ([d427014](https://github.com/tinogo/uc-intg-stormaudio/commit/d427014d4dbc4ffd6544d4b0501e8dc83a18bbd8))
+
+
+### Miscellaneous
+
+* Replace pylint, isort and flake with Ruff ([#207](https://github.com/tinogo/uc-intg-stormaudio/issues/207)) ([7e5fe11](https://github.com/tinogo/uc-intg-stormaudio/commit/7e5fe113b4db6fd164330a79cfd7d0bd5e479d07))
+
 ## [0.27.6](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.27.5...v0.27.6) (2026-11-30)
 
 
