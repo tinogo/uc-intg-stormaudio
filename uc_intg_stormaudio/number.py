@@ -14,6 +14,7 @@ from ucapi import EntityTypes, Number, StatusCodes
 from ucapi.number import Attributes as NumberAttr
 from ucapi.number import Commands as NumberCommands
 from ucapi.number import DeviceClasses, Options
+from ucapi.number import Features as NumberFeatures
 from ucapi.number import States as NumberStates
 from ucapi_framework import Entity, create_entity_id
 
@@ -140,7 +141,7 @@ class StormAudioNumber(Number, Entity):
         super().__init__(
             identifier=number_config.identifier,
             name=number_config.name,
-            features=[],
+            features=[NumberFeatures.VALUE],
             attributes=number_config.attributes,
             device_class=self._entity_config.device_class,
             options=self._entity_config.options,
