@@ -37,6 +37,7 @@ _TONE_CONTROL_NUMBER_OPTIONS = {
     Options.MAX: MAX_TONE_CONTROL,
     Options.STEP: _TONE_CONTROL_STEP,
     Options.DECIMALS: 0,
+    Options.READABLE: True,
 }
 
 
