@@ -649,7 +649,7 @@ wheels = [
 
 [[package]]
 name = "uc-intg-stormaudio"
-version = "0.28.2"
+version = "0.28.3"
 source = { virtual = "." }
 dependencies = [
     { name = "pyee" },
