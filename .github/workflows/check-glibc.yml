@@ -1,0 +1,42 @@
+name: Check glibc compatibility
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  INTG_NAME: stormaudio
+  # glibc version shipped with the Remote Two/3 firmware
+  MAX_GLIBC_VERSION: "2.38"
+
+jobs:
+  check-glibc:
+    # Keep in sync with the runner used in release-please.yml
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        id: build
+        uses: ./.github/actions/build-driver
+        with:
+          intg-name: ${{ env.INTG_NAME }}
+
+      - name: Check glibc compatibility
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            file -b "$file" | grep -q '^ELF' || continue
+            required=$(readelf -V --wide "$file" | grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sed 's/GLIBC_//' | sort -uV | tail -n1 || true)
+            [ -z "$required" ] && continue
+            if [ "$(printf '%s\n%s\n' "$required" "$MAX_GLIBC_VERSION" | sort -V | tail -n1)" != "$MAX_GLIBC_VERSION" ]; then
+              echo "::error file=$file::requires GLIBC_$required (max supported: GLIBC_$MAX_GLIBC_VERSION)"
+              status=1
+            fi
+          done < <(find ${{ steps.build.outputs.dist-path }} -type f -print0)
+          [ "$status" -eq 0 ] && echo "All binaries require GLIBC <= $MAX_GLIBC_VERSION"
+          exit $status

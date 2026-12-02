@@ -1,0 +1,40 @@
+name: Build driver
+description: Install the toolchain and build the integration driver bundle with PyInstaller.
+
+inputs:
+  intg-name:
+    description: Integration name, used to locate the uc_intg_<name> package.
+    required: true
+
+outputs:
+  driver-id:
+    description: Driver ID read from driver.json.
+    value: ${{ steps.driver-id.outputs.driver-id }}
+  dist-path:
+    description: Path to the PyInstaller output directory.
+    value: dist/intg-${{ steps.driver-id.outputs.driver-id }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Python
+      uses: actions/setup-python@v7
+
+    - name: Install UV
+      uses: astral-sh/setup-uv@v10.4.0
+
+    - name: Install the dependencies
+      shell: bash
+      run: uv sync --locked
+
+    - name: Get driver id
+      id: driver-id
+      shell: bash
+      run: echo "driver-id=$(jq .driver_id -r driver.json)" >> "$GITHUB_OUTPUT"
+
+    - name: Build
+      shell: bash
+      env:
+        DRIVER_ID: ${{ steps.driver-id.outputs.driver-id }}
+        INTG_NAME: ${{ inputs.intg-name }}
+      run: uv run pyinstaller --clean --onedir --strip --name "intg-$DRIVER_ID" --collect-all zeroconf "uc_intg_$INTG_NAME/__main__.py"

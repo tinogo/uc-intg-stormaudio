@@ -34,36 +34,22 @@ jobs:
         if: ${{ steps.release.outputs.release_created }}
         uses: actions/checkout@v7
 
-      - name: Install Python
-        if: ${{ steps.release.outputs.release_created }}
-        uses: actions/setup-python@v7
-
-      - name: Install UV
-        if: ${{ steps.release.outputs.release_created }}
-        uses: astral-sh/setup-uv@v10.4.0
-
-      - name: Install the dependencies
-        if: ${{ steps.release.outputs.release_created }}
-        run: uv sync --locked
-
-      - name: Get version and id
-        if: ${{ steps.release.outputs.release_created }}
-        run: |
-          echo "DRIVER_ID=$(jq .driver_id -r driver.json)" >> $GITHUB_ENV
-
       - name: Build
+        id: build
         if: ${{ steps.release.outputs.release_created }}
-        run: uv run pyinstaller --clean --onedir --strip --name intg-${{ env.DRIVER_ID }} --collect-all zeroconf uc_intg_${{ env.INTG_NAME }}/__main__.py
+        uses: ./.github/actions/build-driver
+        with:
+          intg-name: ${{ env.INTG_NAME }}
 
       - name: Prepare artifacts
         if: ${{ steps.release.outputs.release_created }}
         shell: bash
         run: |
           mkdir -p artifacts/bin
-          mv dist/intg-${{ env.DRIVER_ID }}/* artifacts/bin
-          mv artifacts/bin/intg-${{ env.DRIVER_ID }} artifacts/bin/driver
+          mv ${{ steps.build.outputs.dist-path }}/* artifacts/bin
+          mv artifacts/bin/intg-${{ steps.build.outputs.driver-id }} artifacts/bin/driver
           cp driver.json artifacts/
-          echo "ARTIFACT_NAME=uc-intg-${{ env.DRIVER_ID }}-${{ steps.release.outputs.tag_name }}-aarch64" >> $GITHUB_ENV
+          echo "ARTIFACT_NAME=uc-intg-${{ steps.build.outputs.driver-id }}-${{ steps.release.outputs.tag_name }}-aarch64" >> $GITHUB_ENV
 
       - name: Create upload artifact archive
         if: ${{ steps.release.outputs.release_created }}
