@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.28.3](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.2...v0.28.3) (2026-12-02)
+
+
+### Miscellaneous
+
+* **deps:** Ensure the correct glibc version ([#210](https://github.com/tinogo/uc-intg-stormaudio/issues/210)) ([83b53c3](https://github.com/tinogo/uc-intg-stormaudio/commit/83b53c336fd4ff67f8dd654943a7c16160c9dc3c))
+
 ## [0.28.2](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.1...v0.28.2) (2026-12-01)
 
 
