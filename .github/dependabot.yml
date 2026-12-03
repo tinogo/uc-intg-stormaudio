@@ -3,12 +3,11 @@ updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "tuesday"
+      interval: "daily"
       time: "09:00"
       timezone: "UTC"
     cooldown:
-      default-days: 7
+      default-days: 3
     open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
@@ -23,10 +22,11 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "wednesday"
+      interval: "daily"
       time: "09:00"
       timezone: "UTC"
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"

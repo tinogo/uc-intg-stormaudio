@@ -29,6 +29,10 @@ dev = [
 
 [tool.uv]
 required-version = "~=0.13"
+# Dependency cooldown: ignore distributions uploaded within the last 3 days (supply-chain mitigation).
+exclude-newer = "3 days"
+# Exempt the core integration packages (pinned via ~=) from the cooldown.
+exclude-newer-package = { ucapi = false, ucapi-framework = false }
 
 [tool.ruff.lint]
 ignore = [
