@@ -660,7 +660,6 @@ name = "uc-intg-stormaudio"
 version = "0.28.3"
 source = { virtual = "." }
 dependencies = [
-    { name = "pyee" },
     { name = "ucapi" },
     { name = "ucapi-framework" },
 ]
@@ -674,7 +673,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "pyee", specifier = ">=9.0" },
     { name = "ucapi", specifier = "~=0.8" },
     { name = "ucapi-framework", specifier = "~=1.10" },
 ]

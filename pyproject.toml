@@ -17,7 +17,6 @@ dependencies = [
     # Core dependencies
     "ucapi~=0.8",
     "ucapi-framework~=1.10",
-    "pyee>=9.0",
 ]
 
 [dependency-groups]
