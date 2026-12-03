@@ -11,6 +11,19 @@ _Changes in the next release_
 
 ---
 
+## [0.28.4](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.3...v0.28.4) (2026-12-03)
+
+
+### Bug Fixes
+
+* **ci:** switch the "Lint PR title"-workflow to use "pull_request" ([7f6041a](https://github.com/tinogo/uc-intg-stormaudio/commit/7f6041a772eaaf70cc27b58555277e002e9bc18b))
+
+
+### Miscellaneous
+
+* **deps:** drop the explicit dependency to pyee ([ac90d26](https://github.com/tinogo/uc-intg-stormaudio/commit/ac90d2666d1c4fa746ae3fe79fad42246044c0ca))
+* ensure more timely dependency updates ([8cc22dd](https://github.com/tinogo/uc-intg-stormaudio/commit/8cc22dde3908aa87f8b1ff08752c43ceca2ef2aa))
+
 ## [0.28.3](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.2...v0.28.3) (2026-12-02)
 
 
