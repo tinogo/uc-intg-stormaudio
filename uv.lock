@@ -657,7 +657,7 @@ wheels = [
 
 [[package]]
 name = "uc-intg-stormaudio"
-version = "0.28.4"
+version = "0.28.5"
 source = { virtual = "." }
 dependencies = [
     { name = "ucapi" },
