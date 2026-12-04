@@ -11,11 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Python
-        uses: actions/setup-python@v7
-
       - name: Install UV
         uses: astral-sh/setup-uv@v10.4.0
+        with:
+          activate-environment: 'true'
 
       - name: Install the dependencies
         run: uv sync --locked
