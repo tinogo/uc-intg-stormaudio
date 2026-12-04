@@ -11,6 +11,14 @@ _Changes in the next release_
 
 ---
 
+## [0.28.5](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.4...v0.28.5) (2026-12-04)
+
+
+### Miscellaneous
+
+* **ci-cd:** let uv handle the Python installation ([fc4275e](https://github.com/tinogo/uc-intg-stormaudio/commit/fc4275eb800ba2c3f457bc9a42149e580ea1f8b5))
+* **ci-cd:** use the same runner base image for all things Python ([41c73f4](https://github.com/tinogo/uc-intg-stormaudio/commit/41c73f4c06f35362bca9de97c5f62dc20538e25c))
+
 ## [0.28.4](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.3...v0.28.4) (2026-12-03)
 
 
