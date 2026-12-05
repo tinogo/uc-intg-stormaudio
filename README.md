@@ -132,7 +132,7 @@ The major changes found in each new release are listed in the [changelog](https:
 │   ├── setup.py             # Setup flow and user configuration
 │   └── stormaudio.py        # The basic TCP-/Telnet-client for communicating with StormAudio devices
 ├── config/                  # Runtime configuration storage
-├── Dockerfile               # Container build configuration
+├── Dockerfile               # Container image and driver build configuration
 ├── pyproject.toml           # Project and dependency configuration
 └── uv.lock                  # Locked dependency versions
 ```
@@ -169,6 +169,16 @@ The major changes found in each new release are listed in the [changelog](https:
       ```bash
       docker compose up --remove-orphans --build --watch --pull=always
       ```
+
+### Building the driver
+
+The driver bundle is built with PyInstaller inside the `driver` stage of the `Dockerfile`, the same way as in CI:
+
+```bash
+docker build --platform linux/arm64 --target driver --output dist .
+```
+
+The bundle is written to `dist/intg-<driver_id>/`. Building for `linux/arm64` on an x86 host requires QEMU emulation.
 
 ### Adding and removing dependencies
 

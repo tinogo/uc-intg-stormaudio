@@ -1,5 +1,5 @@
 name: Build driver
-description: Install the toolchain and build the integration driver bundle with PyInstaller.
+description: Build the integration driver bundle with PyInstaller inside the driver-build Docker stage.
 
 inputs:
   intg-name:
@@ -17,23 +17,20 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Install UV
-      uses: astral-sh/setup-uv@v10.4.0
-      with:
-        activate-environment: 'true'
-
-    - name: Install the dependencies
-      shell: bash
-      run: uv sync --locked
-
     - name: Get driver id
       id: driver-id
       shell: bash
       run: echo "driver-id=$(jq .driver_id -r driver.json)" >> "$GITHUB_OUTPUT"
 
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v4.4.1
+
     - name: Build
-      shell: bash
-      env:
-        DRIVER_ID: ${{ steps.driver-id.outputs.driver-id }}
-        INTG_NAME: ${{ inputs.intg-name }}
-      run: uv run pyinstaller --clean --onedir --strip --name "intg-$DRIVER_ID" --collect-all zeroconf "uc_intg_$INTG_NAME/__main__.py"
+      uses: docker/build-push-action@v7.4.0
+      with:
+        context: .
+        target: driver
+        build-args: INTG_NAME=${{ inputs.intg-name }}
+        outputs: type=local,dest=dist
+        cache-from: type=gha,scope=build-driver
+        cache-to: type=gha,scope=build-driver,mode=max

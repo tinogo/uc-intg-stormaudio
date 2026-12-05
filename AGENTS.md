@@ -24,6 +24,8 @@ uv run ruff format --check uc_intg_stormaudio/device.py
 
 There is no automated test suite in the repository. For an end-to-end development run, use `docker compose up --remove-orphans --build --watch --pull=always` to start the integration with the Unfolded Circle Core Simulator and the TCP echo server.
 
+Build the PyInstaller driver bundle like CI with `docker build --platform linux/arm64 --target driver --output dist .`. All Dockerfile stages share the `debian:bookworm-slim` base, whose glibc must stay compatible with the Remote firmware (glibc 2.38).
+
 Run the driver locally with `uv run python3 uc_intg_stormaudio` or `uv run python -m uc_intg_stormaudio`.
 
 ## Architecture

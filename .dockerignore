@@ -1,0 +1,9 @@
+.git
+.idea
+.ruff_cache
+.venv
+**/__pycache__
+artifacts
+build
+dist
+*.spec
