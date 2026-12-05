@@ -11,6 +11,20 @@ _Changes in the next release_
 
 ---
 
+## [0.29.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.5...v0.29.0) (2026-12-05)
+
+
+### Features
+
+* **ci-cd:** Make builds reproducible ([#214](https://github.com/tinogo/uc-intg-stormaudio/issues/214)) ([f5e7aba](https://github.com/tinogo/uc-intg-stormaudio/commit/f5e7abac038d3a84a4c88c40415619807f9cc84a))
+* **ci-cd:** rework the echo-server Docker container as well ([6f80bbe](https://github.com/tinogo/uc-intg-stormaudio/commit/6f80bbe973302ad234cb3e90b890fee902f56643))
+
+
+### Miscellaneous
+
+* **deps:** bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the github-actions group ([#217](https://github.com/tinogo/uc-intg-stormaudio/issues/217)) ([e7d0182](https://github.com/tinogo/uc-intg-stormaudio/commit/e7d0182734b3e251023b29dec1ffd41d14e32e68))
+* **deps:** keep the GitHub Actions up-to-date as well ([a3fcb0b](https://github.com/tinogo/uc-intg-stormaudio/commit/a3fcb0ba97759747444ecf99fe05c7c7dc71c3dc))
+
 ## [0.28.5](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.4...v0.28.5) (2026-12-04)
 
 
