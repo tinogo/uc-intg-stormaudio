@@ -216,7 +216,7 @@ class StormAudioSelect(Select, Entity):
 
         match cmd_id:
             case SelectCommands.SELECT_OPTION:
-                await self._handle_select_option(params)
+                await self._handle_select_option(options, params)
             case SelectCommands.SELECT_FIRST:
                 if options:
                     await self._call_setter(options[0])
@@ -247,7 +247,13 @@ class StormAudioSelect(Select, Entity):
     async def _call_setter(self, option: SelectOption) -> None:
         await self._config.setter(self._device, option)
 
-    async def _handle_select_option(self, params: dict[str, Any]) -> None:
+    async def _handle_select_option(
+        self, options: Sequence[SelectOption], params: dict[str, Any]
+    ) -> None:
+        # List navigation selects accept options only once their list is known.
+        if self._config.command_mode == CommandMode.LIST_NAVIGATION and not options:
+            return
+
         parsed_option = self._config.option_parser(params.get("option"))
         if parsed_option is not None:
             await self._call_setter(cast(SelectOption, parsed_option))
