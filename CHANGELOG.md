@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.29.2](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.29.1...v0.29.2) (2026-12-12)
+
+
+### Miscellaneous
+
+* **ci-cd:** remove the unnecessary `--collect-all zeroconf`-option from the PyInstaller command ([3b429d7](https://github.com/tinogo/uc-intg-stormaudio/commit/3b429d71fa35b0601e9318cc5bedbf19dd00d0d9))
+
 ## [0.29.1](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.29.0...v0.29.1) (2026-12-12)
 
 
