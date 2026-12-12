@@ -1,10 +1,13 @@
 # Code Style
 
 - Use double quotes as default (don't mix and match for simple quoting).
+- Add type hints to function parameters and return values. Use `X | None` for values that may be missing and handle the `None` case explicitly instead of relying on exceptions.
+- Validate optional command parameters (e.g. `params.get(...)`) before using them and return `StatusCodes.BAD_REQUEST` if a required value is missing.
 
 ## Tooling
 
-The repository uses Ruff to lint and format the code. Ruff gets installed automatically via:
+The repository uses Ruff to lint and format the code and [ty](https://docs.astral.sh/ty/) for static type checking.
+Both get installed automatically via:
 
 ```shell
 uv sync --locked
@@ -12,14 +15,24 @@ uv sync --locked
 
 ### Verify
 
-The following tests are run as GitHub Action for each push on the main branch and for pull requests.
+The following tests are run as GitHub Action for pull requests.
 They can also be run anytime on a local developer machine:
 
 ```shell
 uv run ruff check
+uv run ruff format --check
+uv run ty check
 ```
+
+The same checks also run as pre-commit hooks.
 
 ### Format Code
 ```shell
 uv run ruff format
 ```
+
+### Type Checking
+
+Fix reported type errors instead of suppressing them. If a third-party API is typed too broadly, narrow the type
+in an overriding method or with `typing.cast`. Only use `# ty: ignore[<rule>]` as a last resort and add a short
+comment explaining why.

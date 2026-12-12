@@ -33,3 +33,11 @@ repos:
         additional_dependencies: [uv==0.13.10]
         types: [python]
         pass_filenames: true
+
+      - id: ty
+        name: ty
+        entry: uv run ty check
+        language: python
+        additional_dependencies: [uv==0.13.10]
+        types: [python]
+        pass_filenames: false
