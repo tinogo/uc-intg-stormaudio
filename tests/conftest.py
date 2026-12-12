@@ -2,29 +2,13 @@
 
 import asyncio
 from collections.abc import Iterator
-from typing import NamedTuple
 from unittest.mock import MagicMock
 
 import pytest
 
+from tests.helpers import DeviceUnderTest
 from uc_intg_stormaudio.config import StormAudioConfig
 from uc_intg_stormaudio.device import StormAudioDevice
-from uc_intg_stormaudio.device_attributes import StormAudioDeviceAttributes
-
-
-class DeviceUnderTest(NamedTuple):
-    device: StormAudioDevice
-    loop: asyncio.AbstractEventLoop
-    push_update: MagicMock
-    update_config: MagicMock
-
-    @property
-    def attributes(self) -> StormAudioDeviceAttributes:
-        return self.device.device_attributes
-
-    def handle(self, *messages: str) -> None:
-        for message in messages:
-            self.device._handle_message(message)
 
 
 @pytest.fixture

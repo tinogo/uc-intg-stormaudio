@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.conftest import DeviceUnderTest
+from tests.helpers import DeviceUnderTest
 from uc_intg_stormaudio.const import StormAudioStates
 
 

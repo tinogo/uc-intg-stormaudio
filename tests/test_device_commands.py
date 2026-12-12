@@ -6,7 +6,7 @@ from typing import Any, cast
 
 import pytest
 
-from tests.conftest import DeviceUnderTest
+from tests.helpers import DeviceUnderTest
 from uc_intg_stormaudio.device import StormAudioDevice
 
 # Well below the command timeouts of the device (5 and 9 seconds).
