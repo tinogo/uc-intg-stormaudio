@@ -37,7 +37,7 @@ COPY driver.json .
 COPY uc_intg_stormaudio ./uc_intg_stormaudio
 RUN DRIVER_ID=$(uv run --no-sync python -c "import json; print(json.load(open('driver.json'))['driver_id'])") && \
     uv run --no-sync pyinstaller --clean --onedir --strip --distpath /dist \
-        --name "intg-$DRIVER_ID" --collect-all zeroconf "uc_intg_$INTG_NAME/__main__.py"
+        --name "intg-$DRIVER_ID" "uc_intg_$INTG_NAME/__main__.py"
 
 # Export the PyInstaller bundle: docker build --target driver --output dist .
 FROM scratch AS driver
