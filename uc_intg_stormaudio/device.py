@@ -226,7 +226,9 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_2_INPUT_X) :]
                     )
 
-                    self.device_attributes.hdmi_2.update({"input": hdmi_input_name})
+                    self.device_attributes.hdmi_2.update(
+                        {"input_name": hdmi_input_name}
+                    )
                     self._update_attributes()
 
                 case message if message.startswith(
