@@ -1,0 +1,44 @@
+name: Mutation testing
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  mutmut:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install UV
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          activate-environment: 'true'
+
+      - name: Install the dependencies
+        run: uv sync --locked
+
+      - name: Run mutmut
+        run: uv run mutmut run
+
+      - name: Report results
+        if: always()
+        run: |
+          uv run mutmut export-cicd-stats
+          {
+            echo "## Mutation testing"
+            echo
+            echo '```json'
+            cat mutants/mutmut-cicd-stats.json
+            echo '```'
+            echo
+            echo "### Surviving mutants"
+            echo
+            echo '```'
+            uv run mutmut results
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

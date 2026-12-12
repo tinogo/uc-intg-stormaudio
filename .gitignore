@@ -104,3 +104,5 @@ licenses.json
 tools/licenses.md
 
 .idea
+# mutmut
+mutants/
