@@ -22,7 +22,7 @@ from uc_intg_stormaudio.sensor import SensorType, StormAudioSensor
 from uc_intg_stormaudio.setup import StormAudioSetupFlow
 
 
-async def _run():
+async def _run() -> None:
     """Start the Remote Two/3 integration driver."""
     BaseIntegrationDriver.configure_logging()
 
@@ -63,6 +63,6 @@ async def _run():
         await driver.shutdown()
 
 
-def main():
+def main() -> None:
     """Start the entry point in a synchronous fashion."""
     asyncio.run(_run())

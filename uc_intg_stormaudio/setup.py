@@ -134,7 +134,7 @@ class StormAudioSetupFlow(BaseSetupFlow[StormAudioConfig]):
             _LOG.info("Please verify the device address and try again")
             return SetupError(IntegrationSetupError.CONNECTION_REFUSED)
 
-    async def test_connection(self, config: StormAudioConfig):
+    async def test_connection(self, config: StormAudioConfig) -> None:
         """Try to connect to the added device. If it works, it is most probably a StormAudio device."""
         _LOG.debug("Attempting to connect to device at %s", config.address)
 

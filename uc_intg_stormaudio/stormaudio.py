@@ -9,7 +9,7 @@ This module handles the TCP/Telnet connection to the StormAudio device.
 import asyncio
 import logging
 from asyncio import StreamReader, StreamWriter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 _LOG = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ _LOG = logging.getLogger(__name__)
 class StormAudioClient:
     """TCP-Client for interacting with the StormAudio device."""
 
-    def __init__(self, address: str, port: int):
+    def __init__(self, address: str, port: int) -> None:
         """Initialize the client."""
         self._waiters: list[tuple[str, asyncio.Future[str], bool]] = []
         self._address = address
@@ -84,7 +84,9 @@ class StormAudioClient:
                 break
 
     async def parse_response_messages(
-        self, connection: tuple[StreamReader, StreamWriter], message_handler=None
+        self,
+        connection: tuple[StreamReader, StreamWriter],
+        message_handler: Callable[[str], None] | None = None,
     ) -> None:
         """Retrieve and process the response messages from the TCP connection."""
         reader, _writer = connection

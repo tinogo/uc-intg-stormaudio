@@ -7,14 +7,14 @@ Or directly:         python uc_intg_stormaudio
 :license: Mozilla Public License Version 2.0, see LICENSE for more details.
 """
 
-import os
 import sys
+from pathlib import Path
 
 if not __package__:
     # Running as `python uc_intg_stormaudio` (directory execution): the
     # project root isn't put on sys.path automatically, unlike `-m`, so a
     # relative import would fail. Add it manually before importing.
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from uc_intg_stormaudio import main
 

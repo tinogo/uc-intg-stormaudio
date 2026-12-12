@@ -349,7 +349,7 @@ SENSOR_ENTITY_CONFIG: dict[SensorType, SensorEntityConfig] = {
 class StormAudioSensor(Sensor, Entity):
     """Sensor for the StormAudio ISPs."""
 
-    def __init__(self, device: StormAudioDevice, sensor_type: SensorType):
+    def __init__(self, device: StormAudioDevice, sensor_type: SensorType) -> None:
         """Initialize the sensor entity."""
         self._device = device
 
