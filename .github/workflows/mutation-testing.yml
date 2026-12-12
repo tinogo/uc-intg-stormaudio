@@ -1,12 +1,32 @@
 name: Mutation testing
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'uc_intg_stormaudio/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.python-version'
+      - '.github/workflows/mutation-testing.yml'
   pull_request:
+    paths:
+      - 'uc_intg_stormaudio/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.python-version'
+      - '.github/workflows/mutation-testing.yml'
   workflow_dispatch:
   schedule:
     - cron: '0 4 * * 1'
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   mutmut:
@@ -22,8 +42,26 @@ jobs:
       - name: Install the dependencies
         run: uv sync --locked
 
+      # mutmut only re-tests mutants whose function or tests changed since the cached
+      # run. It cannot track the shared test helpers, the dependencies or the Python
+      # version, so a change to any of them starts with an empty cache. The weekly run
+      # always starts from scratch as a safety net.
+      - name: Restore the mutmut cache
+        if: github.event_name != 'schedule'
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: mutants
+          key: mutmut-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.python-version', 'pyproject.toml', 'uv.lock', 'tests/conftest.py', 'tests/helpers.py') }}-${{ github.sha }}
+          restore-keys: mutmut-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.python-version', 'pyproject.toml', 'uv.lock', 'tests/conftest.py', 'tests/helpers.py') }}-
+
       - name: Run mutmut
         run: uv run mutmut run
+
+      - name: Save the mutmut cache
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: mutants
+          key: mutmut-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.python-version', 'pyproject.toml', 'uv.lock', 'tests/conftest.py', 'tests/helpers.py') }}-${{ github.sha }}
 
       - name: Report results
         if: always()
