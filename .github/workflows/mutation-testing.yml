@@ -62,3 +62,31 @@ jobs:
             uv run mutmut results
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Mutants without tests count as not caught. Raise the threshold when the score
+      # improves, so it can't drop back unnoticed.
+      - name: Check the mutation score
+        env:
+          MUTATION_SCORE_THRESHOLD: 63
+        shell: python
+        run: |
+          import json
+          import os
+          import sys
+
+          with open("mutants/mutmut-cicd-stats.json") as stats_file:
+              stats = json.load(stats_file)
+
+          caught = stats["killed"] + stats["timeout"]
+          tested = stats["total"] - stats["skipped"]
+          score = 100 * caught / tested
+          threshold = float(os.environ["MUTATION_SCORE_THRESHOLD"])
+          message = f"Mutation score: {score:.1f}% ({caught} of {tested} mutants caught), threshold: {threshold:g}%"
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"\n{message}\n")
+
+          if score < threshold:
+              print(f"::error::{message}")
+              sys.exit(1)
+          print(message)
