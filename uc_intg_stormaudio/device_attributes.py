@@ -16,6 +16,19 @@ def _key_for_value(mapping: dict[str, int], value: int | None) -> str | None:
     return next((key for key, val in mapping.items() if val == value), None)
 
 
+@dataclass(slots=True)
+class HdmiOutput:
+    """Video stream information of an HDMI output."""
+
+    input_name: str | None = None
+    timing: str | None = None
+    copy_protection: str | None = None
+    color_space: str | None = None
+    color_depth: str | None = None
+    mode: str | None = None
+    hdr: str | None = None
+
+
 @dataclass
 class StormAudioDeviceAttributes:
     """
@@ -53,28 +66,8 @@ class StormAudioDeviceAttributes:
     )
     dolby_center_spread: bool = False
     dolby_virtualizer: bool = False
-    hdmi_1: dict[str, str | None] = field(
-        default_factory=lambda: {
-            "input_name": None,
-            "timing": None,
-            "copy_protection": None,
-            "color_space": None,
-            "color_depth": None,
-            "mode": None,
-            "hdr": None,
-        }
-    )
-    hdmi_2: dict[str, str | None] = field(
-        default_factory=lambda: {
-            "input_name": None,
-            "timing": None,
-            "copy_protection": None,
-            "color_space": None,
-            "color_depth": None,
-            "mode": None,
-            "hdr": None,
-        }
-    )
+    hdmi_1: HdmiOutput = field(default_factory=HdmiOutput)
+    hdmi_2: HdmiOutput = field(default_factory=HdmiOutput)
     lfe_enhance: int = 0
     loudness_mode_id: int | None = None
     loudness_modes: dict[int, str] = field(

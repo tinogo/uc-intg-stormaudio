@@ -20,6 +20,7 @@ from uc_intg_stormaudio.const import (
     StormAudioStates,
 )
 from uc_intg_stormaudio.device import StormAudioDevice
+from uc_intg_stormaudio.device_attributes import HdmiOutput
 
 _LOG = logging.getLogger(__name__)
 
@@ -131,18 +132,17 @@ def _get_audio_stream_value(device: StormAudioDevice) -> str:
     return ", ".join(filtered_values)
 
 
-def _get_hdmi_video_stream_value(hdmi: dict[str, str | None]) -> str:
-    input_name = hdmi.get("input_name")
-    if input_name in (None, "-"):
+def _get_hdmi_video_stream_value(hdmi: HdmiOutput) -> str:
+    if hdmi.input_name in (None, "-"):
         return "-"
 
     values = [
-        hdmi.get("timing"),
-        hdmi.get("copy_protection"),
-        hdmi.get("color_space"),
-        hdmi.get("color_depth"),
-        hdmi.get("mode"),
-        hdmi.get("hdr"),
+        hdmi.timing,
+        hdmi.copy_protection,
+        hdmi.color_space,
+        hdmi.color_depth,
+        hdmi.mode,
+        hdmi.hdr,
     ]
     return ", ".join(str(v) for v in values)
 

@@ -146,9 +146,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_1_INPUT_X) :]
                     )
 
-                    self.device_attributes.hdmi_1.update(
-                        {"input_name": hdmi_input_name}
-                    )
+                    self.device_attributes.hdmi_1.input_name = hdmi_input_name
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -158,7 +156,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_1_TIMING_X) :]
                     )
 
-                    self.device_attributes.hdmi_1.update({"timing": hdmi_timing})
+                    self.device_attributes.hdmi_1.timing = hdmi_timing
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -170,9 +168,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         ]
                     )
 
-                    self.device_attributes.hdmi_1.update(
-                        {"copy_protection": hdmi_copy_protection}
-                    )
+                    self.device_attributes.hdmi_1.copy_protection = hdmi_copy_protection
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -182,9 +178,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_1_COLOR_SPACE_X) :]
                     )
 
-                    self.device_attributes.hdmi_1.update(
-                        {"color_space": hdmi_color_space}
-                    )
+                    self.device_attributes.hdmi_1.color_space = hdmi_color_space
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -194,9 +188,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_1_COLOR_DEPTH_X) :]
                     )
 
-                    self.device_attributes.hdmi_1.update(
-                        {"color_depth": hdmi_color_depth}
-                    )
+                    self.device_attributes.hdmi_1.color_depth = hdmi_color_depth
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -206,7 +198,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_1_MODE_X) :]
                     )
 
-                    self.device_attributes.hdmi_1.update({"mode": hdmi_mode})
+                    self.device_attributes.hdmi_1.mode = hdmi_mode
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -216,7 +208,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_1_HDR_X) :]
                     )
 
-                    self.device_attributes.hdmi_1.update({"hdr": hdmi_hdr})
+                    self.device_attributes.hdmi_1.hdr = hdmi_hdr
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -226,9 +218,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_2_INPUT_X) :]
                     )
 
-                    self.device_attributes.hdmi_2.update(
-                        {"input_name": hdmi_input_name}
-                    )
+                    self.device_attributes.hdmi_2.input_name = hdmi_input_name
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -238,7 +228,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_2_TIMING_X) :]
                     )
 
-                    self.device_attributes.hdmi_2.update({"timing": hdmi_timing})
+                    self.device_attributes.hdmi_2.timing = hdmi_timing
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -250,9 +240,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         ]
                     )
 
-                    self.device_attributes.hdmi_2.update(
-                        {"copy_protection": hdmi_copy_protection}
-                    )
+                    self.device_attributes.hdmi_2.copy_protection = hdmi_copy_protection
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -262,9 +250,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_2_COLOR_SPACE_X) :]
                     )
 
-                    self.device_attributes.hdmi_2.update(
-                        {"color_space": hdmi_color_space}
-                    )
+                    self.device_attributes.hdmi_2.color_space = hdmi_color_space
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -274,9 +260,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_2_COLOR_DEPTH_X) :]
                     )
 
-                    self.device_attributes.hdmi_2.update(
-                        {"color_depth": hdmi_color_depth}
-                    )
+                    self.device_attributes.hdmi_2.color_depth = hdmi_color_depth
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -286,7 +270,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_2_MODE_X) :]
                     )
 
-                    self.device_attributes.hdmi_2.update({"mode": hdmi_mode})
+                    self.device_attributes.hdmi_2.mode = hdmi_mode
                     self._update_attributes()
 
                 case message if message.startswith(
@@ -296,7 +280,7 @@ class StormAudioDevice(PersistentConnectionDevice):
                         message[len(StormAudioResponses.VIDEO_HDMI_2_HDR_X) :]
                     )
 
-                    self.device_attributes.hdmi_2.update({"hdr": hdmi_hdr})
+                    self.device_attributes.hdmi_2.hdr = hdmi_hdr
                     self._update_attributes()
 
                 case StormAudioResponses.INPUT_LIST_START:
