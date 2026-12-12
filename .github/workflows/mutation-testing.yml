@@ -2,21 +2,7 @@ name: Mutation testing
 on:
   push:
     branches: [main]
-    paths:
-      - 'uc_intg_stormaudio/**'
-      - 'tests/**'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - '.python-version'
-      - '.github/workflows/mutation-testing.yml'
   pull_request:
-    paths:
-      - 'uc_intg_stormaudio/**'
-      - 'tests/**'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - '.python-version'
-      - '.github/workflows/mutation-testing.yml'
   workflow_dispatch:
   schedule:
     - cron: '0 4 * * 1'

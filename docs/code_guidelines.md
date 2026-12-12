@@ -38,11 +38,10 @@ uv run mutmut results  # list the surviving mutants
 uv run mutmut browse   # inspect them interactively
 ```
 
-The "Mutation testing" GitHub workflow runs it for pull requests and pushes to `main` that change the code, tests or
-dependencies, as well as weekly and on demand. It reports the results in the job summary and doesn't fail on a low
-score yet. The workflow caches the `mutants/` folder, so mutmut only re-tests the mutants affected by a change. A change
-to the dependencies, `tests/conftest.py` or `tests/helpers.py` starts with an empty cache, and the weekly run always
-starts from scratch.
+The "Mutation testing" GitHub workflow runs it for every pull request and push to `main`, as well as weekly and on
+demand. It reports the results in the job summary and doesn't fail on a low score yet. The workflow caches the `mutants/`
+folder, so mutmut only re-tests the mutants affected by a change. A change to the dependencies, `tests/conftest.py` or
+`tests/helpers.py` starts with an empty cache, and the weekly run always starts from scratch.
 
 Locally, mutmut reuses `mutants/` in the same way. Delete the folder to force a full run, for example after changing
 `tests/helpers.py`.
