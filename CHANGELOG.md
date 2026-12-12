@@ -11,6 +11,14 @@ _Changes in the next release_
 
 ---
 
+## [0.29.3](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.29.2...v0.29.3) (2026-12-12)
+
+
+### Miscellaneous
+
+* fix linter findings in the pre-commit hook ([f68bc1d](https://github.com/tinogo/uc-intg-stormaudio/commit/f68bc1dda26a93a2c96c0dab6c2244b614bb3052))
+* Introduce ty as a static type checker ([#221](https://github.com/tinogo/uc-intg-stormaudio/issues/221)) ([8cf0cac](https://github.com/tinogo/uc-intg-stormaudio/commit/8cf0cac9929e4324d374600818dfbc5f6e704fd4))
+
 ## [0.29.2](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.29.1...v0.29.2) (2026-12-12)
 
 
