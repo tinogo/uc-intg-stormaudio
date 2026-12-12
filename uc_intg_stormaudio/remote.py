@@ -15,14 +15,13 @@ from ucapi_framework import Entity, create_entity_id
 
 from uc_intg_stormaudio.config import StormAudioConfig
 from uc_intg_stormaudio.const import (
-    Loggers,
     SimpleCommands,
     StormAudioStates,
 )
 from uc_intg_stormaudio.device import StormAudioDevice
 from uc_intg_stormaudio.simple_commands import get_simple_command_map
 
-_LOG = logging.getLogger(Loggers.REMOTE)
+_LOG = logging.getLogger(__name__)
 
 _PRESET_CMD_PREFIX = "PRESET_"
 _SOURCE_CMD_PREFIX = "SOURCE_"

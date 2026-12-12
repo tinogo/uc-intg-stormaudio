@@ -13,9 +13,7 @@ from typing import Any
 from ucapi_framework import DiscoveredDevice
 from ucapi_framework.discovery import MDNSDiscovery
 
-from uc_intg_stormaudio.const import Loggers
-
-_LOG = logging.getLogger(Loggers.SETUP_FLOW)
+_LOG = logging.getLogger(__name__)
 
 
 class StormAudioDiscovery(MDNSDiscovery):

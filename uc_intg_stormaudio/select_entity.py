@@ -17,12 +17,11 @@ from ucapi.select import States as SelectStates
 from ucapi_framework import Entity, create_entity_id
 
 from uc_intg_stormaudio.const import (
-    Loggers,
     StormAudioStates,
 )
 from uc_intg_stormaudio.device import StormAudioDevice
 
-_LOG = logging.getLogger(Loggers.SELECT)
+_LOG = logging.getLogger(__name__)
 
 
 SelectOption = str | int

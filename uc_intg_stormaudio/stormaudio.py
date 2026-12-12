@@ -10,9 +10,7 @@ import asyncio
 import logging
 from asyncio import StreamReader, StreamWriter
 
-from uc_intg_stormaudio.const import Loggers
-
-_LOG = logging.getLogger(Loggers.DEVICE)
+_LOG = logging.getLogger(__name__)
 
 
 class StormAudioClient:

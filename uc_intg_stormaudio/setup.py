@@ -14,10 +14,9 @@ from ucapi import IntegrationSetupError, RequestUserInput, SetupError
 from ucapi_framework import BaseSetupFlow, DiscoveredDevice
 
 from uc_intg_stormaudio.config import StormAudioConfig
-from uc_intg_stormaudio.const import Loggers
 from uc_intg_stormaudio.stormaudio import StormAudioClient
 
-_LOG = logging.getLogger(Loggers.SETUP_FLOW)
+_LOG = logging.getLogger(__name__)
 
 # This form is displayed when the user chooses manual device entry
 _MANUAL_INPUT_SCHEMA = RequestUserInput(

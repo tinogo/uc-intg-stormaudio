@@ -223,19 +223,6 @@ class StormAudioResponses(StrEnum):
     VIDEO_HDMI_2_HDR_X = "ssp.hdmi2.hdr."
 
 
-class Loggers(StrEnum):
-    """Defines the various logger types."""
-
-    DRIVER = "driver"
-    MEDIA_PLAYER = "media_player"
-    DEVICE = "device"
-    NUMBER = "number"
-    REMOTE = "remote"
-    SELECT = "select"
-    SENSOR = "sensor"
-    SETUP_FLOW = "setup_flow"
-
-
 class StormAudioStates(StrEnum):
     """Defines the possible states of the StormAudio device."""
 

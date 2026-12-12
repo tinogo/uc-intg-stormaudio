@@ -17,12 +17,11 @@ from ucapi.sensor import States as SensorStates
 from ucapi_framework import Entity, create_entity_id
 
 from uc_intg_stormaudio.const import (
-    Loggers,
     StormAudioStates,
 )
 from uc_intg_stormaudio.device import StormAudioDevice
 
-_LOG = logging.getLogger(Loggers.SENSOR)
+_LOG = logging.getLogger(__name__)
 
 _DB_SENSOR_OPTIONS = {
     Options.CUSTOM_UNIT: "dB",

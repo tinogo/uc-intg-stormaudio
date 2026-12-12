@@ -14,7 +14,6 @@ from typing import Any
 from ucapi_framework import PersistentConnectionDevice
 
 from uc_intg_stormaudio.const import (
-    Loggers,
     StormAudioCommands,
     StormAudioResponses,
     StormAudioStates,
@@ -23,7 +22,7 @@ from uc_intg_stormaudio.device_attributes import StormAudioDeviceAttributes
 from uc_intg_stormaudio.helpers import fix_json
 from uc_intg_stormaudio.stormaudio import StormAudioClient
 
-_LOG = logging.getLogger(Loggers.DEVICE)
+_LOG = logging.getLogger(__name__)
 
 MIN_VOLUME = 0
 MAX_VOLUME = 100
