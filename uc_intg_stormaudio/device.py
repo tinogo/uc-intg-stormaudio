@@ -263,10 +263,21 @@ class StormAudioDevice(PersistentConnectionDevice):
 
         await self._client.send_command(self._connection, command)
 
-    async def _wait_for_response(
-        self, pattern: str, timeout: float = 5.0, prefix_match: bool = False
+    async def _send_and_wait(
+        self,
+        *commands: str,
+        response: str,
+        timeout: float = 5.0,
+        prefix_match: bool = False,
     ) -> str | None:
-        return await self._client.wait_for_response(pattern, timeout, prefix_match)
+        """Send one or more commands and wait for the expected response."""
+        if not self._connection:
+            _LOG.error("[%s] Cannot send command, not connected", self.log_id)
+            return None
+
+        return await self._client.send_commands_and_wait(
+            self._connection, commands, response, timeout, prefix_match
+        )
 
     def _update_attributes(self) -> None:
         """Update the device attributes via an event."""
@@ -274,41 +285,48 @@ class StormAudioDevice(PersistentConnectionDevice):
 
     async def power_on(self):
         """Power on the StormAudio processor."""
-        await self._send_command(StormAudioCommands.POWER_ON)
-        await self._send_command(StormAudioCommands.PROC_STATE)
-        await self._wait_for_response(StormAudioResponses.PROC_STATE_ON, MAX_TIME_OUT)
+        await self._send_and_wait(
+            StormAudioCommands.POWER_ON,
+            StormAudioCommands.PROC_STATE,
+            response=StormAudioResponses.PROC_STATE_ON,
+            timeout=MAX_TIME_OUT,
+        )
 
     async def power_off(self):
         """Power off the StormAudio processor."""
-        await self._send_command(StormAudioCommands.POWER_OFF)
-        await self._send_command(StormAudioCommands.PROC_STATE)
-        await self._wait_for_response(StormAudioResponses.PROC_STATE_OFF, MAX_TIME_OUT)
+        await self._send_and_wait(
+            StormAudioCommands.POWER_OFF,
+            StormAudioCommands.PROC_STATE,
+            response=StormAudioResponses.PROC_STATE_OFF,
+            timeout=MAX_TIME_OUT,
+        )
 
     async def power_toggle(self):
         """Toggle the power of the StormAudio processor."""
-        current_power_state = self.state
+        expected_response = (
+            StormAudioResponses.PROC_STATE_OFF
+            if self.state == StormAudioStates.ON
+            else StormAudioResponses.PROC_STATE_ON
+        )
 
-        await self._send_command(StormAudioCommands.POWER_TOGGLE)
-        await self._send_command(StormAudioCommands.PROC_STATE)
-
-        if current_power_state == StormAudioStates.ON:
-            await self._wait_for_response(
-                StormAudioResponses.PROC_STATE_OFF, MAX_TIME_OUT
-            )
-        else:
-            await self._wait_for_response(
-                StormAudioResponses.PROC_STATE_ON, MAX_TIME_OUT
-            )
+        await self._send_and_wait(
+            StormAudioCommands.POWER_TOGGLE,
+            StormAudioCommands.PROC_STATE,
+            response=expected_response,
+            timeout=MAX_TIME_OUT,
+        )
 
     async def mute_on(self):
         """Mute the StormAudio processor."""
-        await self._send_command(StormAudioCommands.MUTE_ON)
-        await self._wait_for_response(StormAudioResponses.MUTE_ON)
+        await self._send_and_wait(
+            StormAudioCommands.MUTE_ON, response=StormAudioResponses.MUTE_ON
+        )
 
     async def mute_off(self):
         """Unmute the StormAudio processor."""
-        await self._send_command(StormAudioCommands.MUTE_OFF)
-        await self._wait_for_response(StormAudioResponses.MUTE_OFF)
+        await self._send_and_wait(
+            StormAudioCommands.MUTE_OFF, response=StormAudioResponses.MUTE_OFF
+        )
 
     async def mute_toggle(self):
         """Toggle mute of the StormAudio processor."""
@@ -320,27 +338,25 @@ class StormAudioDevice(PersistentConnectionDevice):
         # That's why we need to convert the relative values from the ISPs.
         sanitized_volume = max(MIN_VOLUME, min(MAX_VOLUME, int(volume)))
         relative_volume = sanitized_volume - MAX_VOLUME
-        await self._send_command(
-            StormAudioCommands.VOLUME_X_FORMAT.format(relative_volume)
-        )
-        await self._wait_for_response(
-            pattern=StormAudioResponses.VOLUME_X,
+        await self._send_and_wait(
+            StormAudioCommands.VOLUME_X_FORMAT.format(relative_volume),
+            response=StormAudioResponses.VOLUME_X,
             prefix_match=True,
         )
 
     async def volume_up(self):
         """Increase the volume of the StormAudio processor by 1dB."""
-        await self._send_command(StormAudioCommands.VOLUME_UP)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.VOLUME_X,
+        await self._send_and_wait(
+            StormAudioCommands.VOLUME_UP,
+            response=StormAudioResponses.VOLUME_X,
             prefix_match=True,
         )
 
     async def volume_down(self):
         """Decrease the volume of the StormAudio processor by 1dB."""
-        await self._send_command(StormAudioCommands.VOLUME_DOWN)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.VOLUME_X,
+        await self._send_and_wait(
+            StormAudioCommands.VOLUME_DOWN,
+            response=StormAudioResponses.VOLUME_X,
             prefix_match=True,
         )
 
@@ -349,11 +365,9 @@ class StormAudioDevice(PersistentConnectionDevice):
         source_id = self.device_attributes.sources.get(source)
 
         if source_id is not None:
-            await self._send_command(
-                StormAudioCommands.INPUT_X_FORMAT.format(source_id)
-            )
-            await self._wait_for_response(
-                StormAudioResponses.INPUT_X_FORMAT.format(source_id)
+            await self._send_and_wait(
+                StormAudioCommands.INPUT_X_FORMAT.format(source_id),
+                response=StormAudioResponses.INPUT_X_FORMAT.format(source_id),
             )
 
     async def select_sound_mode(self, mode: str):
@@ -367,33 +381,39 @@ class StormAudioDevice(PersistentConnectionDevice):
 
     async def cursor_up(self):
         """Navigate up."""
-        await self._send_command(StormAudioCommands.NAV_UP)
-        await self._wait_for_response(StormAudioResponses.NAV_UP)
+        await self._send_and_wait(
+            StormAudioCommands.NAV_UP, response=StormAudioResponses.NAV_UP
+        )
 
     async def cursor_down(self):
         """Navigate down."""
-        await self._send_command(StormAudioCommands.NAV_DOWN)
-        await self._wait_for_response(StormAudioResponses.NAV_DOWN)
+        await self._send_and_wait(
+            StormAudioCommands.NAV_DOWN, response=StormAudioResponses.NAV_DOWN
+        )
 
     async def cursor_left(self):
         """Navigate left."""
-        await self._send_command(StormAudioCommands.NAV_LEFT)
-        await self._wait_for_response(StormAudioResponses.NAV_LEFT)
+        await self._send_and_wait(
+            StormAudioCommands.NAV_LEFT, response=StormAudioResponses.NAV_LEFT
+        )
 
     async def cursor_right(self):
         """Navigate right."""
-        await self._send_command(StormAudioCommands.NAV_RIGHT)
-        await self._wait_for_response(StormAudioResponses.NAV_RIGHT)
+        await self._send_and_wait(
+            StormAudioCommands.NAV_RIGHT, response=StormAudioResponses.NAV_RIGHT
+        )
 
     async def cursor_enter(self):
         """Enter the selected item."""
-        await self._send_command(StormAudioCommands.NAV_OK)
-        await self._wait_for_response(StormAudioResponses.NAV_OK)
+        await self._send_and_wait(
+            StormAudioCommands.NAV_OK, response=StormAudioResponses.NAV_OK
+        )
 
     async def back(self):
         """Navigate back."""
-        await self._send_command(StormAudioCommands.NAV_BACK)
-        await self._wait_for_response(StormAudioResponses.NAV_BACK)
+        await self._send_and_wait(
+            StormAudioCommands.NAV_BACK, response=StormAudioResponses.NAV_BACK
+        )
 
     # --- simple commands ---
     async def preset_next(self):
@@ -406,115 +426,116 @@ class StormAudioDevice(PersistentConnectionDevice):
 
     async def loudness_off(self):
         """Set the loudness to off."""
-        await self._send_command(StormAudioCommands.LOUDNESS_OFF)
-        await self._wait_for_response(StormAudioResponses.LOUDNESS_OFF)
+        await self._send_and_wait(
+            StormAudioCommands.LOUDNESS_OFF, response=StormAudioResponses.LOUDNESS_OFF
+        )
 
     async def loudness_low(self):
         """Set the loudness to low."""
-        await self._send_command(StormAudioCommands.LOUDNESS_LOW)
-        await self._wait_for_response(StormAudioResponses.LOUDNESS_LOW)
+        await self._send_and_wait(
+            StormAudioCommands.LOUDNESS_LOW, response=StormAudioResponses.LOUDNESS_LOW
+        )
 
     async def loudness_medium(self):
         """Set the loudness to medium."""
-        await self._send_command(StormAudioCommands.LOUDNESS_MEDIUM)
-        await self._wait_for_response(StormAudioResponses.LOUDNESS_MEDIUM)
+        await self._send_and_wait(
+            StormAudioCommands.LOUDNESS_MEDIUM,
+            response=StormAudioResponses.LOUDNESS_MEDIUM,
+        )
 
     async def loudness_full(self):
         """Set the loudness to full."""
-        await self._send_command(StormAudioCommands.LOUDNESS_FULL)
-        await self._wait_for_response(StormAudioResponses.LOUDNESS_FULL)
+        await self._send_and_wait(
+            StormAudioCommands.LOUDNESS_FULL, response=StormAudioResponses.LOUDNESS_FULL
+        )
 
     async def bass_up(self):
         """Increase the bass by 1dB."""
-        await self._send_command(StormAudioCommands.BASS_UP)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.BASS_X,
+        await self._send_and_wait(
+            StormAudioCommands.BASS_UP,
+            response=StormAudioResponses.BASS_X,
             prefix_match=True,
         )
 
     async def bass_down(self):
         """Decrease the bass by 1dB."""
-        await self._send_command(StormAudioCommands.BASS_DOWN)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.BASS_X,
+        await self._send_and_wait(
+            StormAudioCommands.BASS_DOWN,
+            response=StormAudioResponses.BASS_X,
             prefix_match=True,
         )
 
     async def bass_reset(self):
         """Reset the bass."""
-        await self._send_command(StormAudioCommands.BASS_RESET)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.BASS_X,
+        await self._send_and_wait(
+            StormAudioCommands.BASS_RESET,
+            response=StormAudioResponses.BASS_X,
             prefix_match=True,
         )
 
     async def bass_x(self, bass: int):
         """Set the bass to the given value in dB."""
         sanitized_bass = max(MIN_TONE_CONTROL, min(MAX_TONE_CONTROL, int(bass)))
-        await self._send_command(
-            StormAudioCommands.BASS_X_FORMAT.format(sanitized_bass)
-        )
-        await self._wait_for_response(
-            pattern=StormAudioResponses.BASS_X,
+        await self._send_and_wait(
+            StormAudioCommands.BASS_X_FORMAT.format(sanitized_bass),
+            response=StormAudioResponses.BASS_X,
             prefix_match=True,
         )
 
     async def treble_up(self):
         """Increase the treble by 1dB."""
-        await self._send_command(StormAudioCommands.TREBLE_UP)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.TREBLE_X,
+        await self._send_and_wait(
+            StormAudioCommands.TREBLE_UP,
+            response=StormAudioResponses.TREBLE_X,
             prefix_match=True,
         )
 
     async def treble_down(self):
         """Decrease the treble by 1dB."""
-        await self._send_command(StormAudioCommands.TREBLE_DOWN)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.TREBLE_X,
+        await self._send_and_wait(
+            StormAudioCommands.TREBLE_DOWN,
+            response=StormAudioResponses.TREBLE_X,
             prefix_match=True,
         )
 
     async def treble_reset(self):
         """Reset the treble."""
-        await self._send_command(StormAudioCommands.TREBLE_RESET)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.TREBLE_X,
+        await self._send_and_wait(
+            StormAudioCommands.TREBLE_RESET,
+            response=StormAudioResponses.TREBLE_X,
             prefix_match=True,
         )
 
     async def treble_x(self, treble: int):
         """Set the treble to the given value in dB."""
         sanitized_treble = max(MIN_TONE_CONTROL, min(MAX_TONE_CONTROL, int(treble)))
-        await self._send_command(
-            StormAudioCommands.TREBLE_X_FORMAT.format(sanitized_treble)
-        )
-        await self._wait_for_response(
-            pattern=StormAudioResponses.TREBLE_X,
+        await self._send_and_wait(
+            StormAudioCommands.TREBLE_X_FORMAT.format(sanitized_treble),
+            response=StormAudioResponses.TREBLE_X,
             prefix_match=True,
         )
 
     async def brightness_up(self):
         """Increase the brightness by 1dB."""
-        await self._send_command(StormAudioCommands.BRIGHTNESS_UP)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.BRIGHTNESS_X,
+        await self._send_and_wait(
+            StormAudioCommands.BRIGHTNESS_UP,
+            response=StormAudioResponses.BRIGHTNESS_X,
             prefix_match=True,
         )
 
     async def brightness_down(self):
         """Decrease the brightness by 1dB."""
-        await self._send_command(StormAudioCommands.BRIGHTNESS_DOWN)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.BRIGHTNESS_X,
+        await self._send_and_wait(
+            StormAudioCommands.BRIGHTNESS_DOWN,
+            response=StormAudioResponses.BRIGHTNESS_X,
             prefix_match=True,
         )
 
     async def brightness_reset(self):
         """Reset the brightness."""
-        await self._send_command(StormAudioCommands.BRIGHTNESS_RESET)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.BRIGHTNESS_X,
+        await self._send_and_wait(
+            StormAudioCommands.BRIGHTNESS_RESET,
+            response=StormAudioResponses.BRIGHTNESS_X,
             prefix_match=True,
         )
 
@@ -523,35 +544,33 @@ class StormAudioDevice(PersistentConnectionDevice):
         sanitized_brightness = max(
             MIN_TONE_CONTROL, min(MAX_TONE_CONTROL, int(brightness))
         )
-        await self._send_command(
-            StormAudioCommands.BRIGHTNESS_X_FORMAT.format(sanitized_brightness)
-        )
-        await self._wait_for_response(
-            pattern=StormAudioResponses.BRIGHTNESS_X,
+        await self._send_and_wait(
+            StormAudioCommands.BRIGHTNESS_X_FORMAT.format(sanitized_brightness),
+            response=StormAudioResponses.BRIGHTNESS_X,
             prefix_match=True,
         )
 
     async def center_enhance_up(self):
         """Increase the center enhancement by 1dB."""
-        await self._send_command(StormAudioCommands.CENTER_ENHANCE_UP)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.CENTER_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.CENTER_ENHANCE_UP,
+            response=StormAudioResponses.CENTER_ENHANCE_X,
             prefix_match=True,
         )
 
     async def center_enhance_down(self):
         """Decrease the center enhancement by 1dB."""
-        await self._send_command(StormAudioCommands.CENTER_ENHANCE_DOWN)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.CENTER_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.CENTER_ENHANCE_DOWN,
+            response=StormAudioResponses.CENTER_ENHANCE_X,
             prefix_match=True,
         )
 
     async def center_enhance_reset(self):
         """Reset the center enhancement."""
-        await self._send_command(StormAudioCommands.CENTER_ENHANCE_RESET)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.CENTER_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.CENTER_ENHANCE_RESET,
+            response=StormAudioResponses.CENTER_ENHANCE_X,
             prefix_match=True,
         )
 
@@ -560,35 +579,33 @@ class StormAudioDevice(PersistentConnectionDevice):
         sanitized_center_enhance = max(
             MIN_TONE_CONTROL, min(MAX_TONE_CONTROL, int(center_enhance))
         )
-        await self._send_command(
-            StormAudioCommands.CENTER_ENHANCE_X_FORMAT.format(sanitized_center_enhance)
-        )
-        await self._wait_for_response(
-            pattern=StormAudioResponses.CENTER_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.CENTER_ENHANCE_X_FORMAT.format(sanitized_center_enhance),
+            response=StormAudioResponses.CENTER_ENHANCE_X,
             prefix_match=True,
         )
 
     async def surround_enhance_up(self):
         """Increase the surround enhancement by 1dB."""
-        await self._send_command(StormAudioCommands.SURROUND_ENHANCE_UP)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.SURROUND_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.SURROUND_ENHANCE_UP,
+            response=StormAudioResponses.SURROUND_ENHANCE_X,
             prefix_match=True,
         )
 
     async def surround_enhance_down(self):
         """Decrease the surround enhancement by 1dB."""
-        await self._send_command(StormAudioCommands.SURROUND_ENHANCE_DOWN)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.SURROUND_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.SURROUND_ENHANCE_DOWN,
+            response=StormAudioResponses.SURROUND_ENHANCE_X,
             prefix_match=True,
         )
 
     async def surround_enhance_reset(self):
         """Reset the surround enhancement."""
-        await self._send_command(StormAudioCommands.SURROUND_ENHANCE_RESET)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.SURROUND_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.SURROUND_ENHANCE_RESET,
+            response=StormAudioResponses.SURROUND_ENHANCE_X,
             prefix_match=True,
         )
 
@@ -597,37 +614,35 @@ class StormAudioDevice(PersistentConnectionDevice):
         sanitized_surround_enhance = max(
             MIN_TONE_CONTROL, min(MAX_TONE_CONTROL, int(surround_enhance))
         )
-        await self._send_command(
+        await self._send_and_wait(
             StormAudioCommands.SURROUND_ENHANCE_X_FORMAT.format(
                 sanitized_surround_enhance
-            )
-        )
-        await self._wait_for_response(
-            pattern=StormAudioResponses.SURROUND_ENHANCE_X,
+            ),
+            response=StormAudioResponses.SURROUND_ENHANCE_X,
             prefix_match=True,
         )
 
     async def lfe_enhance_up(self):
         """Increase the LFE enhancement by 1dB."""
-        await self._send_command(StormAudioCommands.LFE_ENHANCE_UP)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.LFE_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.LFE_ENHANCE_UP,
+            response=StormAudioResponses.LFE_ENHANCE_X,
             prefix_match=True,
         )
 
     async def lfe_enhance_down(self):
         """Decrease the LFE enhancement by 1dB."""
-        await self._send_command(StormAudioCommands.LFE_ENHANCE_DOWN)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.LFE_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.LFE_ENHANCE_DOWN,
+            response=StormAudioResponses.LFE_ENHANCE_X,
             prefix_match=True,
         )
 
     async def lfe_enhance_reset(self):
         """Reset the LFE enhancement."""
-        await self._send_command(StormAudioCommands.LFE_ENHANCE_RESET)
-        await self._wait_for_response(
-            pattern=StormAudioResponses.LFE_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.LFE_ENHANCE_RESET,
+            response=StormAudioResponses.LFE_ENHANCE_X,
             prefix_match=True,
         )
 
@@ -636,33 +651,39 @@ class StormAudioDevice(PersistentConnectionDevice):
         sanitized_lfe_enhance = max(
             MIN_TONE_CONTROL, min(MAX_TONE_CONTROL, int(lfe_enhance))
         )
-        await self._send_command(
-            StormAudioCommands.LFE_ENHANCE_X_FORMAT.format(sanitized_lfe_enhance)
-        )
-        await self._wait_for_response(
-            pattern=StormAudioResponses.LFE_ENHANCE_X,
+        await self._send_and_wait(
+            StormAudioCommands.LFE_ENHANCE_X_FORMAT.format(sanitized_lfe_enhance),
+            response=StormAudioResponses.LFE_ENHANCE_X,
             prefix_match=True,
         )
 
     async def dolby_mode_off(self):
         """Set the Dolby mode to off mode."""
-        await self._send_command(StormAudioCommands.DOLBY_MODE_OFF)
-        await self._wait_for_response(StormAudioResponses.DOLBY_MODE_OFF)
+        await self._send_and_wait(
+            StormAudioCommands.DOLBY_MODE_OFF,
+            response=StormAudioResponses.DOLBY_MODE_OFF,
+        )
 
     async def dolby_mode_movie(self):
         """Set the Dolby mode to movie mode."""
-        await self._send_command(StormAudioCommands.DOLBY_MODE_MOVIE)
-        await self._wait_for_response(StormAudioResponses.DOLBY_MODE_MOVIE)
+        await self._send_and_wait(
+            StormAudioCommands.DOLBY_MODE_MOVIE,
+            response=StormAudioResponses.DOLBY_MODE_MOVIE,
+        )
 
     async def dolby_mode_music(self):
         """Set the Dolby mode to music mode."""
-        await self._send_command(StormAudioCommands.DOLBY_MODE_MUSIC)
-        await self._wait_for_response(StormAudioResponses.DOLBY_MODE_MUSIC)
+        await self._send_and_wait(
+            StormAudioCommands.DOLBY_MODE_MUSIC,
+            response=StormAudioResponses.DOLBY_MODE_MUSIC,
+        )
 
     async def dolby_mode_night(self):
         """Set the Dolby mode to night mode."""
-        await self._send_command(StormAudioCommands.DOLBY_MODE_NIGHT)
-        await self._wait_for_response(StormAudioResponses.DOLBY_MODE_NIGHT)
+        await self._send_and_wait(
+            StormAudioCommands.DOLBY_MODE_NIGHT,
+            response=StormAudioResponses.DOLBY_MODE_NIGHT,
+        )
 
     async def storm_xt_on(self):
         """Set the StormXT mode to on."""
@@ -714,13 +735,17 @@ class StormAudioDevice(PersistentConnectionDevice):
 
     async def dolby_center_spread_on(self):
         """Set the Dolby Center Spread to on."""
-        await self._send_command(StormAudioCommands.DOLBY_CENTER_SPREAD_ON)
-        await self._wait_for_response(StormAudioResponses.DOLBY_CENTER_SPREAD_ON)
+        await self._send_and_wait(
+            StormAudioCommands.DOLBY_CENTER_SPREAD_ON,
+            response=StormAudioResponses.DOLBY_CENTER_SPREAD_ON,
+        )
 
     async def dolby_center_spread_off(self):
         """Set the Dolby Center Spread to off."""
-        await self._send_command(StormAudioCommands.DOLBY_CENTER_SPREAD_OFF)
-        await self._wait_for_response(StormAudioResponses.DOLBY_CENTER_SPREAD_OFF)
+        await self._send_and_wait(
+            StormAudioCommands.DOLBY_CENTER_SPREAD_OFF,
+            response=StormAudioResponses.DOLBY_CENTER_SPREAD_OFF,
+        )
 
     async def dolby_center_spread_toggle(self):
         """Toggle the Dolby Center Spread."""
@@ -728,13 +753,17 @@ class StormAudioDevice(PersistentConnectionDevice):
 
     async def dolby_virtualizer_on(self):
         """Set the Dolby Virtualizer to on."""
-        await self._send_command(StormAudioCommands.DOLBY_VIRTUALIZER_ON)
-        await self._wait_for_response(StormAudioResponses.DOLBY_VIRTUALIZER_ON)
+        await self._send_and_wait(
+            StormAudioCommands.DOLBY_VIRTUALIZER_ON,
+            response=StormAudioResponses.DOLBY_VIRTUALIZER_ON,
+        )
 
     async def dolby_virtualizer_off(self):
         """Set the Dolby Virtualizer to off."""
-        await self._send_command(StormAudioCommands.DOLBY_VIRTUALIZER_OFF)
-        await self._wait_for_response(StormAudioResponses.DOLBY_VIRTUALIZER_OFF)
+        await self._send_and_wait(
+            StormAudioCommands.DOLBY_VIRTUALIZER_OFF,
+            response=StormAudioResponses.DOLBY_VIRTUALIZER_OFF,
+        )
 
     async def dolby_virtualizer_toggle(self):
         """Toggle the Dolby Virtualizer."""
@@ -746,11 +775,9 @@ class StormAudioDevice(PersistentConnectionDevice):
         preset_id = self.device_attributes.presets.get(preset_name)
 
         if preset_id is not None:
-            await self._send_command(
-                StormAudioCommands.PRESET_X_FORMAT.format(preset_id)
-            )
-            await self._wait_for_response(
-                StormAudioResponses.PRESET_X_FORMAT.format(preset_id)
+            await self._send_and_wait(
+                StormAudioCommands.PRESET_X_FORMAT.format(preset_id),
+                response=StormAudioResponses.PRESET_X_FORMAT.format(preset_id),
             )
 
     async def custom_command(self, command: str):
