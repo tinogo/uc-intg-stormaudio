@@ -145,7 +145,7 @@ def send_initial_data_burst(writer: StreamWriter, powered_on: bool = False) -> N
     writer.write(("ssp.zones.profiles.end" + "\n").encode())
 
 
-async def handle_connection(reader, writer):
+async def handle_connection(reader: asyncio.StreamReader, writer: StreamWriter) -> None:
     addr = writer.get_extra_info("peername")
 
     print(f"Connected to: {addr!r}")
@@ -174,7 +174,7 @@ async def handle_connection(reader, writer):
     print(f"{addr}: Connection closed by the remote peer.")
 
 
-async def main():
+async def main() -> None:
     server = await asyncio.start_server(handle_connection, "0.0.0.0", 23)
     addrs = ", ".join(str(sock.getsockname()) for sock in server.sockets)
     print(f"Serving on {addrs}")

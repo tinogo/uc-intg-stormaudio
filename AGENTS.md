@@ -40,7 +40,7 @@ Run the driver locally with `uv run python3 uc_intg_stormaudio` or `uv run pytho
 
 ## Repository conventions
 
-- Follow `docs/code_guidelines.md` and the Ruff-enforced style (configured under `[tool.ruff]` in `pyproject.toml`): double-quoted strings, Ruff's line length, and import ordering checked by Ruff's isort rules. Format with `uv run ruff format`.
+- Follow `docs/code_guidelines.md` and the Ruff-enforced style (configured under `[tool.ruff]` in `pyproject.toml`): double-quoted strings, Ruff's line length, import ordering checked by Ruff's isort rules, and type annotations on all function parameters and return values (enforced by the `ANN` rules). The enabled rule sets are listed under `[tool.ruff.lint]`. Format with `uv run ruff format`.
 - Use `StormAudioDeviceAttributes` as the shared source of current device state. When adding a protocol response, update that state in the response handler and push an update so subscribed entities stay synchronized.
 - When adding a select or sensor type, extend its `StrEnum` and corresponding configuration map; entity construction is already registered for every enum member in `__init__.py`.
 - When adding or removing a dependency, use `uv add` or `uv remove` and commit the updated `uv.lock`. Docker images install dependencies from `pyproject.toml` and `uv.lock`.

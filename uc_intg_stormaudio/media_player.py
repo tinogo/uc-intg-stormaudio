@@ -40,7 +40,9 @@ class StormAudioMediaPlayer(MediaPlayer, Entity):
     This class handles all media player commands and maintains the entity state.
     """
 
-    def __init__(self, device_config: StormAudioConfig, device: StormAudioDevice):
+    def __init__(
+        self, device_config: StormAudioConfig, device: StormAudioDevice
+    ) -> None:
         """
         Initialize the media player entity.
 

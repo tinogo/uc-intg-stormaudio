@@ -129,7 +129,7 @@ NUMBER_ENTITY_CONFIG: dict[NumberType, NumberEntityConfig] = {
 class StormAudioNumber(Number, Entity):
     """Number-Entity for the StormAudio ISPs."""
 
-    def __init__(self, device: StormAudioDevice, number_type: NumberType):
+    def __init__(self, device: StormAudioDevice, number_type: NumberType) -> None:
         """Initialize the number entity."""
         self._device = device
 

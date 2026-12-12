@@ -1,7 +1,7 @@
 # Code Style
 
 - Use double quotes as default (don't mix and match for simple quoting).
-- Add type hints to function parameters and return values. Use `X | None` for values that may be missing and handle the `None` case explicitly instead of relying on exceptions.
+- Add type hints to function parameters and return values (enforced by Ruff's `ANN` rules). Use `X | None` for values that may be missing and handle the `None` case explicitly instead of relying on exceptions.
 - Validate optional command parameters (e.g. `params.get(...)`) before using them and return `StatusCodes.BAD_REQUEST` if a required value is missing.
 
 ## Tooling

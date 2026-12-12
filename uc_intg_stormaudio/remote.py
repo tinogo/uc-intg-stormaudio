@@ -43,7 +43,9 @@ class StormAudioRemote(Remote, Entity):
     This class handles all Remote commands and maintains the entity state.
     """
 
-    def __init__(self, device_config: StormAudioConfig, device: StormAudioDevice):
+    def __init__(
+        self, device_config: StormAudioConfig, device: StormAudioDevice
+    ) -> None:
         """
         Initialize the remote entity.
 
