@@ -31,6 +31,17 @@ MAX_TONE_CONTROL = 6
 MAX_TIME_OUT = 9  # the current command timeout is 10 seconds. Therefore, we need to be below that threshold.
 
 
+def _parse_values(payload: str, *, fix_quotes: bool = False) -> list[Any]:
+    """Parse the JSON list payload of a response message."""
+    return json.loads(fix_json(payload) if fix_quotes else payload)
+
+
+def _first_value(payload: str, *, fix_quotes: bool = False) -> Any:
+    """Return the first value of the JSON list payload of a response message."""
+    value, *_tail = _parse_values(payload, fix_quotes=fix_quotes)
+    return value
+
+
 class StormAudioDevice(PersistentConnectionDevice):
     """StormAudio Device."""
 
@@ -91,360 +102,158 @@ class StormAudioDevice(PersistentConnectionDevice):
 
     async def maintain_connection(self) -> None:
         """Maintain the connection."""
+        await self._client.parse_response_messages(
+            self._connection, self._handle_message
+        )
 
-        def message_handler(message: str) -> None:
-            match message:
-                case message if message.startswith(StormAudioResponses.AUDIO_FORMAT_X):
-                    self.device_attributes.audio_format = message[
-                        len(StormAudioResponses.AUDIO_FORMAT_X) + 1 : -1
-                    ]
-                    self._update_attributes()
+    def _handle_message(self, message: str) -> None:
+        """Apply a response message to the device attributes and notify entities."""
+        if self._apply_message(message):
+            self._update_attributes()
 
-                case message if message.startswith(
-                    StormAudioResponses.AUDIO_SAMPLE_RATE_X
-                ):
-                    self.device_attributes.audio_sample_rate = message[
-                        len(StormAudioResponses.AUDIO_SAMPLE_RATE_X) + 1 : -1
-                    ]
-                    self._update_attributes()
+    def _apply_message(self, message: str) -> bool:
+        """
+        Apply a response message to the device attributes.
 
-                case message if message.startswith(StormAudioResponses.AUDIO_STREAM_X):
-                    self.device_attributes.audio_stream = message[
-                        len(StormAudioResponses.AUDIO_STREAM_X) + 1 : -1
-                    ]
-                    self._update_attributes()
+        :return: True if the entities need to be updated.
+        """
+        attributes = self.device_attributes
 
-                case message if message.startswith(StormAudioResponses.DOLBY_MODE_X):
-                    dolby_mode, *_tail = json.loads(
-                        message[len(StormAudioResponses.DOLBY_MODE_X) :]
-                    )
-                    self.device_attributes.dolby_mode_id = dolby_mode
-                    self._update_attributes()
+        # Responses without a value payload
+        match message:
+            case StormAudioResponses.MUTE_ON | StormAudioResponses.MUTE_OFF:
+                attributes.muted = message == StormAudioResponses.MUTE_ON
+                return True
+            case StormAudioResponses.STORM_XT_ON | StormAudioResponses.STORM_XT_OFF:
+                attributes.storm_xt_active = message == StormAudioResponses.STORM_XT_ON
+                return True
+            case (
+                StormAudioResponses.DOLBY_CENTER_SPREAD_ON
+                | StormAudioResponses.DOLBY_CENTER_SPREAD_OFF
+            ):
+                attributes.dolby_center_spread = (
+                    message == StormAudioResponses.DOLBY_CENTER_SPREAD_ON
+                )
+                return True
+            case (
+                StormAudioResponses.DOLBY_VIRTUALIZER_ON
+                | StormAudioResponses.DOLBY_VIRTUALIZER_OFF
+            ):
+                attributes.dolby_virtualizer = (
+                    message == StormAudioResponses.DOLBY_VIRTUALIZER_ON
+                )
+                return True
+            case (
+                StormAudioResponses.PROC_STATE_OFF
+                | StormAudioResponses.PROC_STATE_INDETERMINATE
+            ):
+                # Maps both the initialization and the process of shutting down to OFF
+                # as they are not "fully booted"
+                attributes.state = StormAudioStates.OFF
+                return True
+            case StormAudioResponses.PROC_STATE_ON:
+                attributes.state = StormAudioStates.ON
+                return True
+            case StormAudioResponses.INPUT_LIST_START:
+                attributes.sources = {}
+                return False
+            case StormAudioResponses.INPUT_LIST_END:
+                self.update_config(sources=attributes.sources)
+                return True
+            case StormAudioResponses.PRESET_LIST_START:
+                attributes.presets = {}
+                return False
+            case StormAudioResponses.PRESET_LIST_END:
+                self.update_config(presets=attributes.presets)
+                return True
 
-                case (
-                    StormAudioResponses.DOLBY_CENTER_SPREAD_ON
-                    | StormAudioResponses.DOLBY_CENTER_SPREAD_OFF
-                ):
-                    self.device_attributes.dolby_center_spread = (
-                        message == StormAudioResponses.DOLBY_CENTER_SPREAD_ON
-                    )
-                    self._update_attributes()
+        # Responses with a value payload, e.g. "ssp.vol.[-55.0]"
+        prefix, bracket, rest = message.partition("[")
+        if not bracket:
+            return False
+        payload = bracket + rest
 
-                case (
-                    StormAudioResponses.DOLBY_VIRTUALIZER_ON
-                    | StormAudioResponses.DOLBY_VIRTUALIZER_OFF
-                ):
-                    self.device_attributes.dolby_virtualizer = (
-                        message == StormAudioResponses.DOLBY_VIRTUALIZER_ON
-                    )
-                    self._update_attributes()
+        match prefix:
+            case StormAudioResponses.AUDIO_FORMAT_X:
+                attributes.audio_format = payload[1:-1]
+            case StormAudioResponses.AUDIO_SAMPLE_RATE_X:
+                attributes.audio_sample_rate = payload[1:-1]
+            case StormAudioResponses.AUDIO_STREAM_X:
+                attributes.audio_stream = payload[1:-1]
+            case StormAudioResponses.DOLBY_MODE_X:
+                attributes.dolby_mode_id = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_1_INPUT_X:
+                attributes.hdmi_1.input_name = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_1_TIMING_X:
+                attributes.hdmi_1.timing = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_1_COPY_PROTECTION_X:
+                attributes.hdmi_1.copy_protection = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_1_COLOR_SPACE_X:
+                attributes.hdmi_1.color_space = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_1_COLOR_DEPTH_X:
+                attributes.hdmi_1.color_depth = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_1_MODE_X:
+                attributes.hdmi_1.mode = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_1_HDR_X:
+                attributes.hdmi_1.hdr = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_2_INPUT_X:
+                attributes.hdmi_2.input_name = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_2_TIMING_X:
+                attributes.hdmi_2.timing = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_2_COPY_PROTECTION_X:
+                attributes.hdmi_2.copy_protection = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_2_COLOR_SPACE_X:
+                attributes.hdmi_2.color_space = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_2_COLOR_DEPTH_X:
+                attributes.hdmi_2.color_depth = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_2_MODE_X:
+                attributes.hdmi_2.mode = _first_value(payload)
+            case StormAudioResponses.VIDEO_HDMI_2_HDR_X:
+                attributes.hdmi_2.hdr = _first_value(payload)
+            case StormAudioResponses.INPUT_LIST_X:
+                input_name, input_id, *_tail = _parse_values(payload, fix_quotes=True)
+                attributes.sources[input_name] = input_id
+                return False
+            case StormAudioResponses.INPUT_X:
+                attributes.source_id = _first_value(payload, fix_quotes=True)
+            case StormAudioResponses.PRESET_LIST_X:
+                preset_name, preset_id, *_tail = _parse_values(payload, fix_quotes=True)
+                attributes.presets[preset_name] = preset_id
+                return False
+            case StormAudioResponses.PRESET_X:
+                attributes.preset_id = _first_value(payload, fix_quotes=True)
+            case StormAudioResponses.LOUDNESS_X:
+                attributes.loudness_mode_id = _first_value(payload)
+            case StormAudioResponses.SURROUND_MODE_X:
+                attributes.upmixer_mode_id = _first_value(payload, fix_quotes=True)
+            case StormAudioResponses.ALLOWED_MODE_X:
+                attributes.actual_upmixer_mode_id = _first_value(
+                    payload, fix_quotes=True
+                )
+            case StormAudioResponses.VOLUME_X:
+                # The UC remotes currently only support absolute volume scales.
+                # That's why we need to convert the relative values from the ISPs.
+                attributes.volume = int(_first_value(payload)) + MAX_VOLUME
+            case StormAudioResponses.BASS_X:
+                attributes.bass = _first_value(payload)
+            case StormAudioResponses.TREBLE_X:
+                attributes.treble = _first_value(payload)
+            case StormAudioResponses.BRIGHTNESS_X:
+                attributes.brightness = _first_value(payload)
+            case StormAudioResponses.CENTER_ENHANCE_X:
+                attributes.center_enhance = _first_value(payload)
+            case StormAudioResponses.SURROUND_ENHANCE_X:
+                attributes.surround_enhance = _first_value(payload)
+            case StormAudioResponses.LFE_ENHANCE_X:
+                attributes.lfe_enhance = _first_value(payload)
+            case StormAudioResponses.AURO_PRESET_X:
+                attributes.auro_preset_id = _first_value(payload)
+            case StormAudioResponses.AURO_STRENGTH_X:
+                attributes.auro_strength = _first_value(payload)
+            case _:
+                return False
 
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_1_INPUT_X
-                ):
-                    hdmi_input_name, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_INPUT_X) :]
-                    )
-
-                    self.device_attributes.hdmi_1.input_name = hdmi_input_name
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_1_TIMING_X
-                ):
-                    hdmi_timing, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_TIMING_X) :]
-                    )
-
-                    self.device_attributes.hdmi_1.timing = hdmi_timing
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_1_COPY_PROTECTION_X
-                ):
-                    hdmi_copy_protection, *_tail = json.loads(
-                        message[
-                            len(StormAudioResponses.VIDEO_HDMI_1_COPY_PROTECTION_X) :
-                        ]
-                    )
-
-                    self.device_attributes.hdmi_1.copy_protection = hdmi_copy_protection
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_1_COLOR_SPACE_X
-                ):
-                    hdmi_color_space, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_COLOR_SPACE_X) :]
-                    )
-
-                    self.device_attributes.hdmi_1.color_space = hdmi_color_space
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_1_COLOR_DEPTH_X
-                ):
-                    hdmi_color_depth, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_COLOR_DEPTH_X) :]
-                    )
-
-                    self.device_attributes.hdmi_1.color_depth = hdmi_color_depth
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_1_MODE_X
-                ):
-                    hdmi_mode, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_MODE_X) :]
-                    )
-
-                    self.device_attributes.hdmi_1.mode = hdmi_mode
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_1_HDR_X
-                ):
-                    hdmi_hdr, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_1_HDR_X) :]
-                    )
-
-                    self.device_attributes.hdmi_1.hdr = hdmi_hdr
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_2_INPUT_X
-                ):
-                    hdmi_input_name, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_INPUT_X) :]
-                    )
-
-                    self.device_attributes.hdmi_2.input_name = hdmi_input_name
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_2_TIMING_X
-                ):
-                    hdmi_timing, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_TIMING_X) :]
-                    )
-
-                    self.device_attributes.hdmi_2.timing = hdmi_timing
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_2_COPY_PROTECTION_X
-                ):
-                    hdmi_copy_protection, *_tail = json.loads(
-                        message[
-                            len(StormAudioResponses.VIDEO_HDMI_2_COPY_PROTECTION_X) :
-                        ]
-                    )
-
-                    self.device_attributes.hdmi_2.copy_protection = hdmi_copy_protection
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_2_COLOR_SPACE_X
-                ):
-                    hdmi_color_space, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_COLOR_SPACE_X) :]
-                    )
-
-                    self.device_attributes.hdmi_2.color_space = hdmi_color_space
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_2_COLOR_DEPTH_X
-                ):
-                    hdmi_color_depth, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_COLOR_DEPTH_X) :]
-                    )
-
-                    self.device_attributes.hdmi_2.color_depth = hdmi_color_depth
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_2_MODE_X
-                ):
-                    hdmi_mode, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_MODE_X) :]
-                    )
-
-                    self.device_attributes.hdmi_2.mode = hdmi_mode
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.VIDEO_HDMI_2_HDR_X
-                ):
-                    hdmi_hdr, *_tail = json.loads(
-                        message[len(StormAudioResponses.VIDEO_HDMI_2_HDR_X) :]
-                    )
-
-                    self.device_attributes.hdmi_2.hdr = hdmi_hdr
-                    self._update_attributes()
-
-                case StormAudioResponses.INPUT_LIST_START:
-                    self.device_attributes.sources = {}
-
-                case message if message.startswith(StormAudioResponses.INPUT_LIST_X):
-                    input_name, input_id, *_tail = json.loads(
-                        fix_json(message[len(StormAudioResponses.INPUT_LIST_X) :])
-                    )
-
-                    self.device_attributes.sources.update({input_name: input_id})
-
-                case StormAudioResponses.INPUT_LIST_END:
-                    self.update_config(sources=self.device_attributes.sources)
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.INPUT_X):
-                    source_id, *_tail = json.loads(
-                        fix_json(message[len(StormAudioResponses.INPUT_X) :])
-                    )
-                    self.device_attributes.source_id = source_id
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.LOUDNESS_X):
-                    loudness, *_tail = json.loads(
-                        message[len(StormAudioResponses.LOUDNESS_X) :]
-                    )
-                    self.device_attributes.loudness_mode_id = loudness
-                    self._update_attributes()
-
-                case StormAudioResponses.MUTE_ON | StormAudioResponses.MUTE_OFF:
-                    self.device_attributes.muted = (
-                        message == StormAudioResponses.MUTE_ON
-                    )
-                    self._update_attributes()
-
-                case StormAudioResponses.PRESET_LIST_START:
-                    self.device_attributes.presets = {}
-
-                case message if message.startswith(StormAudioResponses.PRESET_LIST_X):
-                    preset_name, preset_id, *_tail = json.loads(
-                        fix_json(message[len(StormAudioResponses.PRESET_LIST_X) :])
-                    )
-
-                    self.device_attributes.presets.update({preset_name: preset_id})
-
-                case StormAudioResponses.PRESET_LIST_END:
-                    self.update_config(presets=self.device_attributes.presets)
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.PRESET_X
-                ) and not message.startswith(StormAudioResponses.PRESET_CUSTOM_X):
-                    preset_id, *_tail = json.loads(
-                        fix_json(message[len(StormAudioResponses.PRESET_X) :])
-                    )
-                    self.device_attributes.preset_id = preset_id
-                    self._update_attributes()
-
-                case (
-                    StormAudioResponses.PROC_STATE_OFF
-                    | StormAudioResponses.PROC_STATE_INDETERMINATE
-                ):
-                    # Maps both the initialization and the process of shutting down to OFF
-                    # as they are not "fully booted"
-                    self.device_attributes.state = StormAudioStates.OFF
-                    self._update_attributes()
-
-                case StormAudioResponses.PROC_STATE_ON:
-                    self.device_attributes.state = StormAudioStates.ON
-                    self._update_attributes()
-
-                case StormAudioResponses.STORM_XT_ON | StormAudioResponses.STORM_XT_OFF:
-                    storm_xt_active = message == StormAudioResponses.STORM_XT_ON
-                    self.device_attributes.storm_xt_active = storm_xt_active
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.SURROUND_MODE_X):
-                    upmixer_mode_id, *_tail = json.loads(
-                        fix_json(message[len(StormAudioResponses.SURROUND_MODE_X) :])
-                    )
-                    self.device_attributes.upmixer_mode_id = upmixer_mode_id
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.ALLOWED_MODE_X):
-                    actual_upmixer_mode_id, *_tail = json.loads(
-                        fix_json(message[len(StormAudioResponses.ALLOWED_MODE_X) :])
-                    )
-                    self.device_attributes.actual_upmixer_mode_id = (
-                        actual_upmixer_mode_id
-                    )
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.VOLUME_X):
-                    # The UC remotes currently only support absolute volume scales.
-                    # That's why we need to convert the relative values from the ISPs.
-                    volume, *_tail = json.loads(
-                        message[len(StormAudioResponses.VOLUME_X) :]
-                    )
-                    absolute_volume = int(volume) + MAX_VOLUME
-                    self.device_attributes.volume = absolute_volume
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.BASS_X):
-                    bass, *_tail = json.loads(
-                        message[len(StormAudioResponses.BASS_X) :]
-                    )
-                    self.device_attributes.bass = bass
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.TREBLE_X):
-                    treble, *_tail = json.loads(
-                        message[len(StormAudioResponses.TREBLE_X) :]
-                    )
-                    self.device_attributes.treble = treble
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.BRIGHTNESS_X):
-                    brightness, *_tail = json.loads(
-                        message[len(StormAudioResponses.BRIGHTNESS_X) :]
-                    )
-                    self.device_attributes.brightness = brightness
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.CENTER_ENHANCE_X
-                ):
-                    center_enhance, *_tail = json.loads(
-                        message[len(StormAudioResponses.CENTER_ENHANCE_X) :]
-                    )
-                    self.device_attributes.center_enhance = center_enhance
-                    self._update_attributes()
-
-                case message if message.startswith(
-                    StormAudioResponses.SURROUND_ENHANCE_X
-                ):
-                    surround_enhance, *_tail = json.loads(
-                        message[len(StormAudioResponses.SURROUND_ENHANCE_X) :]
-                    )
-                    self.device_attributes.surround_enhance = surround_enhance
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.LFE_ENHANCE_X):
-                    lfe_enhance, *_tail = json.loads(
-                        message[len(StormAudioResponses.LFE_ENHANCE_X) :]
-                    )
-                    self.device_attributes.lfe_enhance = lfe_enhance
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.AURO_PRESET_X):
-                    auro_preset_id, *_tail = json.loads(
-                        message[len(StormAudioResponses.AURO_PRESET_X) :]
-                    )
-                    self.device_attributes.auro_preset_id = auro_preset_id
-                    self._update_attributes()
-
-                case message if message.startswith(StormAudioResponses.AURO_STRENGTH_X):
-                    auro_strength, *_tail = json.loads(
-                        message[len(StormAudioResponses.AURO_STRENGTH_X) :]
-                    )
-                    self.device_attributes.auro_strength = auro_strength
-                    self._update_attributes()
-
-        await self._client.parse_response_messages(self._connection, message_handler)
+        return True
 
     async def _send_command(self, command: str) -> None:
         """Send a command to the device."""
