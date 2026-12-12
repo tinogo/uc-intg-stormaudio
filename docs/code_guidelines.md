@@ -27,6 +27,19 @@ uv run pytest
 
 The linters and type checker also run as pre-commit hooks. Unit tests live in `tests/`.
 
+### Mutation Testing
+
+[mutmut](https://github.com/boxed/mutmut) checks how well the tests catch bugs. It changes the code in small ways
+(e.g. `<` to `<=`) and runs the tests for each change. A *surviving* mutant is a change no test noticed.
+
+```shell
+uv run mutmut run      # mutate the modules listed under [tool.mutmut] in pyproject.toml
+uv run mutmut results  # list the surviving mutants
+uv run mutmut browse   # inspect them interactively
+```
+
+It runs weekly and on demand in the "Mutation testing" GitHub workflow, not on pull requests.
+
 ### Format Code
 ```shell
 uv run ruff format
