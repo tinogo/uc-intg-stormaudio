@@ -105,5 +105,7 @@ class StormAudioClient:
             if message_handler:
                 try:
                     message_handler(message)
-                except Exception as ex:
-                    _LOG.error("Error handling message %s: %s", message, ex)
+                except Exception:
+                    _LOG.exception(
+                        "[%s] Error handling message: %s", self.log_id, message
+                    )

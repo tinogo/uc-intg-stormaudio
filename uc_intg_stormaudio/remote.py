@@ -101,6 +101,8 @@ class StormAudioRemote(Remote, Entity):
             "[%s] Received command: %s %s", entity.id, cmd_id, params if params else ""
         )
 
+        params = params or {}
+
         try:
             match cmd_id:
                 case cmd_id if cmd_id in self._command_map:
@@ -116,32 +118,22 @@ class StormAudioRemote(Remote, Entity):
                     await self._device.power_toggle()
 
                 case remote.Commands.SEND_CMD:
-                    if params:
-                        command = params.get("command", None)
-                        if not command:
-                            return StatusCodes.BAD_REQUEST
-                        repeat = params.get("repeat", 1)
-                        delay = params.get("delay", 100)
-                        await self._handle_send_cmd(command, repeat, delay)
-                    else:
-                        raise ValueError(
-                            "Cannot process command without any given parameters."
-                        )
+                    command = params.get("command")
+                    if not command:
+                        return StatusCodes.BAD_REQUEST
+                    repeat = params.get("repeat", 1)
+                    delay = params.get("delay", 100)
+                    await self._handle_send_cmd(command, repeat, delay)
 
                 case remote.Commands.SEND_CMD_SEQUENCE:
-                    if params:
-                        command_list = params.get("sequence")
-                        if not command_list:
-                            return StatusCodes.BAD_REQUEST
-                        repeat = params.get("repeat", 1)
-                        delay = params.get("delay", 100)
+                    command_list = params.get("sequence")
+                    if not command_list:
+                        return StatusCodes.BAD_REQUEST
+                    repeat = params.get("repeat", 1)
+                    delay = params.get("delay", 100)
 
-                        for command in command_list:
-                            await self._handle_send_cmd(command, repeat, delay)
-                    else:
-                        raise ValueError(
-                            "Cannot process command without any given parameters."
-                        )
+                    for command in command_list:
+                        await self._handle_send_cmd(command, repeat, delay)
 
                 # --- unhandled commands ---
                 case _:
@@ -150,9 +142,13 @@ class StormAudioRemote(Remote, Entity):
 
             return StatusCodes.OK
 
-        except Exception as ex:
-            _LOG.error("Error executing command %s: %s", cmd_id, ex)
+        except ValueError as ex:
+            _LOG.warning("Invalid parameters for command %s: %s", cmd_id, ex)
             return StatusCodes.BAD_REQUEST
+
+        except Exception:
+            _LOG.exception("Error executing command %s", cmd_id)
+            return StatusCodes.SERVER_ERROR
 
     async def _handle_send_cmd(self, command: str, repeat: int, delay: int) -> None:
         for _ in range(repeat):

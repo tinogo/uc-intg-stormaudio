@@ -690,7 +690,7 @@ class StormAudioDevice(PersistentConnectionDevice):
             )
         else:
             _LOG.error(
-                f"[%s] Invalid Auro-Matic strength: {auro_strength}", self.log_id
+                "[%s] Invalid Auro-Matic strength: %s", self.log_id, auro_strength
             )
 
     async def dolby_center_spread_on(self) -> None:
