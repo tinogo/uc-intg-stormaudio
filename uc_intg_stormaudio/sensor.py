@@ -17,6 +17,7 @@ from ucapi.sensor import States as SensorStates
 from ucapi_framework import Entity, create_entity_id
 
 from uc_intg_stormaudio.const import (
+    MAX_VOLUME,
     StormAudioStates,
 )
 from uc_intg_stormaudio.device import StormAudioDevice
@@ -107,14 +108,6 @@ def _build_unavailable_sensor_attributes() -> dict[str, Any]:
     }
 
 
-def _is_auro_upmixer_active(device: StormAudioDevice) -> bool:
-    return device.device_attributes.actual_upmixer_mode_id == 4
-
-
-def _is_dolby_upmixer_active(device: StormAudioDevice) -> bool:
-    return device.device_attributes.actual_upmixer_mode_id == 2
-
-
 def _format_on_off(value: bool) -> str:
     return "on" if value else "off"
 
@@ -161,7 +154,7 @@ SENSOR_ENTITY_CONFIG: dict[SensorType, SensorEntityConfig] = {
         device_class=DeviceClasses.CUSTOM,
         attributes_getter=lambda device: (
             _build_sensor_attributes(device, str(device.device_attributes.auro_preset))
-            if _is_auro_upmixer_active(device)
+            if device.device_attributes.is_auro_upmixer_active
             else _build_unavailable_sensor_attributes()
         ),
     ),
@@ -172,7 +165,7 @@ SENSOR_ENTITY_CONFIG: dict[SensorType, SensorEntityConfig] = {
             _build_sensor_attributes(
                 device, str(device.device_attributes.auro_strength)
             )
-            if _is_auro_upmixer_active(device)
+            if device.device_attributes.is_auro_upmixer_active
             else _build_unavailable_sensor_attributes()
         ),
     ),
@@ -215,7 +208,7 @@ SENSOR_ENTITY_CONFIG: dict[SensorType, SensorEntityConfig] = {
                 _format_on_off(device.device_attributes.dolby_center_spread),
                 unit="sound",
             )
-            if _is_dolby_upmixer_active(device)
+            if device.device_attributes.is_dolby_upmixer_active
             else _build_unavailable_sensor_attributes()
         ),
     ),
@@ -338,7 +331,7 @@ SENSOR_ENTITY_CONFIG: dict[SensorType, SensorEntityConfig] = {
         device_class=DeviceClasses.CUSTOM,
         attributes_getter=lambda device: _build_sensor_attributes(
             device,
-            str(device.device_attributes.volume - 100),
+            str(device.device_attributes.volume - MAX_VOLUME),
             unit="dB",
         ),
         options=_DB_SENSOR_OPTIONS,

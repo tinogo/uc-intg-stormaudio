@@ -14,6 +14,10 @@ from typing import Any
 from ucapi_framework import PersistentConnectionDevice
 
 from uc_intg_stormaudio.const import (
+    MAX_TONE_CONTROL,
+    MAX_VOLUME,
+    MIN_TONE_CONTROL,
+    MIN_VOLUME,
     StormAudioCommands,
     StormAudioResponses,
     StormAudioStates,
@@ -24,10 +28,6 @@ from uc_intg_stormaudio.stormaudio import StormAudioClient
 
 _LOG = logging.getLogger(__name__)
 
-MIN_VOLUME = 0
-MAX_VOLUME = 100
-MIN_TONE_CONTROL = -6
-MAX_TONE_CONTROL = 6
 MAX_TIME_OUT = 9  # the current command timeout is 10 seconds. Therefore, we need to be below that threshold.
 
 

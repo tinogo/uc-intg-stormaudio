@@ -5,8 +5,9 @@ Device attributes for the Integration.
 """
 
 from dataclasses import dataclass, field
+from typing import ClassVar
 
-from uc_intg_stormaudio.const import StormAudioStates
+from uc_intg_stormaudio.const import StormAudioStates, UpmixerMode
 
 
 def _key_for_value(mapping: dict[str, int], value: int | None) -> str | None:
@@ -37,47 +38,50 @@ class StormAudioDeviceAttributes:
     This dataclass holds all the current state of our StormAudio ISP.
     """
 
+    # Fixed lookup tables of the StormAudio protocol (not part of the state).
+    auro_presets: ClassVar[dict[str, int]] = {
+        "Small": 0,
+        "Medium": 1,
+        "Large": 2,
+        "Speech": 3,
+    }
+    auro_strength_list: ClassVar[list[int]] = list(range(16))
+    dolby_modes: ClassVar[dict[int, str]] = {
+        0: "Off",
+        1: "Movie",
+        2: "Music",
+        3: "Night",
+    }
+    loudness_modes: ClassVar[dict[int, str]] = {
+        0: "Off",
+        1: "Low",
+        2: "Medium",
+        3: "Full",
+    }
+    upmixer_modes: ClassVar[dict[str, int]] = {
+        "Native": UpmixerMode.NATIVE,
+        "Stereo Downmix": UpmixerMode.STEREO_DOWNMIX,
+        "Dolby Surround": UpmixerMode.DOLBY_SURROUND,
+        "DTS Neural:X": UpmixerMode.DTS_NEURAL_X,
+        "Auro-Matic": UpmixerMode.AURO_MATIC,
+    }
+
     actual_upmixer_mode_id: int | None = None
     audio_format: str | None = None
     audio_sample_rate: str | None = None
     audio_stream: str | None = None
     auro_preset_id: int | None = None
-    auro_presets: dict[str, int] = field(
-        default_factory=lambda: {
-            "Small": 0,
-            "Medium": 1,
-            "Large": 2,
-            "Speech": 3,
-        }
-    )
     auro_strength: int | None = None
-    auro_strength_list: list[int] = field(default_factory=lambda: list(range(16)))
     bass: int = 0
     brightness: int = 0
     center_enhance: int = 0
     dolby_mode_id: int | None = None
-    dolby_modes: dict[int, str] = field(
-        default_factory=lambda: {
-            0: "Off",
-            1: "Movie",
-            2: "Music",
-            3: "Night",
-        }
-    )
     dolby_center_spread: bool = False
     dolby_virtualizer: bool = False
     hdmi_1: HdmiOutput = field(default_factory=HdmiOutput)
     hdmi_2: HdmiOutput = field(default_factory=HdmiOutput)
     lfe_enhance: int = 0
     loudness_mode_id: int | None = None
-    loudness_modes: dict[int, str] = field(
-        default_factory=lambda: {
-            0: "Off",
-            1: "Low",
-            2: "Medium",
-            3: "Full",
-        }
-    )
     muted: bool = False
     presets: dict[str, int] = field(default_factory=dict)
     preset_id: int | None = None
@@ -87,15 +91,6 @@ class StormAudioDeviceAttributes:
     storm_xt_active: bool = False
     surround_enhance: int = 0
     treble: int = 0
-    upmixer_modes: dict[str, int] = field(
-        default_factory=lambda: {
-            "Native": 0,
-            "Stereo Downmix": 1,
-            "Dolby Surround": 2,
-            "DTS Neural:X": 3,
-            "Auro-Matic": 4,
-        }
-    )
     upmixer_mode_id: int | None = None
     volume: int = 0
 
@@ -153,3 +148,13 @@ class StormAudioDeviceAttributes:
     def source(self) -> str | None:
         """Returns the current source."""
         return _key_for_value(self.sources, self.source_id)
+
+    @property
+    def is_auro_upmixer_active(self) -> bool:
+        """Return whether the Auro-Matic upmixer is currently active."""
+        return self.actual_upmixer_mode_id == UpmixerMode.AURO_MATIC
+
+    @property
+    def is_dolby_upmixer_active(self) -> bool:
+        """Return whether the Dolby Surround upmixer is currently active."""
+        return self.actual_upmixer_mode_id == UpmixerMode.DOLBY_SURROUND

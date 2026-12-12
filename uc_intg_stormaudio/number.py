@@ -19,13 +19,11 @@ from ucapi.number import States as NumberStates
 from ucapi_framework import Entity, create_entity_id
 
 from uc_intg_stormaudio.const import (
-    StormAudioStates,
-)
-from uc_intg_stormaudio.device import (
     MAX_TONE_CONTROL,
     MIN_TONE_CONTROL,
-    StormAudioDevice,
+    StormAudioStates,
 )
+from uc_intg_stormaudio.device import StormAudioDevice
 
 _LOG = logging.getLogger(__name__)
 
