@@ -11,6 +11,14 @@ _Changes in the next release_
 
 ---
 
+## [0.29.1](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.29.0...v0.29.1) (2026-12-12)
+
+
+### Miscellaneous
+
+* **deps:** update the 3rd party dependencies ([13873f9](https://github.com/tinogo/uc-intg-stormaudio/commit/13873f99fce52b44d61fbecbbb8bbe90f15823f9))
+* make use of ucapi-framework's &gt;= 1.12.5 features ([ddc8263](https://github.com/tinogo/uc-intg-stormaudio/commit/ddc826341fd6f0d67c6e93902e4e5f4c83b63243))
+
 ## [0.29.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.28.5...v0.29.0) (2026-12-05)
 
 
