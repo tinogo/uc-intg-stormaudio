@@ -157,9 +157,13 @@ class StormAudioMediaPlayer(MediaPlayer, Entity):
 
             return StatusCodes.OK
 
-        except Exception as ex:
-            _LOG.error("Error executing command %s: %s", cmd_id, ex)
+        except ValueError as ex:
+            _LOG.warning("Invalid parameters for command %s: %s", cmd_id, ex)
             return StatusCodes.BAD_REQUEST
+
+        except Exception:
+            _LOG.exception("Error executing command %s", cmd_id)
+            return StatusCodes.SERVER_ERROR
 
     def map_entity_states(self, device_state: StormAudioStates) -> MediaPlayerStates:
         """Convert a device-specific state to a UC API entity state."""
