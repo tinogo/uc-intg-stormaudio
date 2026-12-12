@@ -24,3 +24,6 @@ jobs:
 
       - name: Check code format
         run: uv run ruff format --check
+
+      - name: Run ty
+        run: uv run ty check
