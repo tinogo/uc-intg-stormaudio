@@ -38,7 +38,8 @@ uv run mutmut results  # list the surviving mutants
 uv run mutmut browse   # inspect them interactively
 ```
 
-It runs weekly and on demand in the "Mutation testing" GitHub workflow, not on pull requests.
+The "Mutation testing" GitHub workflow runs it for pull requests, weekly and on demand, and reports the results in
+the job summary. It doesn't fail on a low score yet.
 
 ### Format Code
 ```shell
