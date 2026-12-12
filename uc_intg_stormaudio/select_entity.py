@@ -102,10 +102,6 @@ def _format_int_as_string(value: Any) -> str | None:
     return str(value)
 
 
-def _is_auro_upmixer_active(device: StormAudioDevice) -> bool:
-    return device.device_attributes.actual_upmixer_mode_id == 4
-
-
 SELECT_ENTITY_CONFIG: dict[SelectType, SelectEntityConfig] = {
     SelectType.AURO_PRESET: SelectEntityConfig(
         name="Auro-Matic Preset",
@@ -114,7 +110,7 @@ SELECT_ENTITY_CONFIG: dict[SelectType, SelectEntityConfig] = {
         current_display_getter=lambda device: device.device_attributes.auro_preset,
         setter=lambda device, option: device.auro_preset_x(option),
         option_parser=_parse_string_option,
-        is_available=_is_auro_upmixer_active,
+        is_available=lambda device: device.device_attributes.is_auro_upmixer_active,
     ),
     SelectType.AURO_STRENGTH: SelectEntityConfig(
         name="Auro-Matic Strength",
@@ -125,7 +121,7 @@ SELECT_ENTITY_CONFIG: dict[SelectType, SelectEntityConfig] = {
         ),
         setter=lambda device, option: device.auro_strength_x(option),
         option_parser=_parse_int_option,
-        is_available=_is_auro_upmixer_active,
+        is_available=lambda device: device.device_attributes.is_auro_upmixer_active,
     ),
     SelectType.PRESET: SelectEntityConfig(
         name="Preset",

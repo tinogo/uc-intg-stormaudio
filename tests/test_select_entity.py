@@ -8,6 +8,7 @@ from ucapi import StatusCodes
 from ucapi.select import Commands as SelectCommands
 
 from tests.helpers import DeviceUnderTest
+from uc_intg_stormaudio.device_attributes import StormAudioDeviceAttributes
 from uc_intg_stormaudio.select_entity import SelectType, StormAudioSelect
 
 DEVICE_METHODS = [
@@ -18,7 +19,6 @@ DEVICE_METHODS = [
     "select_sound_mode",
 ]
 
-AURO_STRENGTHS = list(range(16))
 PRESETS = {"Movie": 1, "Music": 2, "Night": 3}
 
 
@@ -78,7 +78,6 @@ def test_list_navigation(
     params: dict[str, Any] | None,
     expected_calls: list[Any],
 ) -> None:
-    isp.attributes.auro_strength_list = AURO_STRENGTHS
     isp.attributes.auro_strength = current
 
     status = send_command(isp, SelectType.AURO_STRENGTH, cmd_id, params)
@@ -100,10 +99,11 @@ def test_list_navigation(
 def test_list_navigation_without_options_does_nothing(
     isp: DeviceUnderTest,
     device_calls: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
     cmd_id: str,
     params: dict[str, Any] | None,
 ) -> None:
-    isp.attributes.auro_strength_list = []
+    monkeypatch.setattr(StormAudioDeviceAttributes, "auro_strength_list", [])
     isp.attributes.auro_strength = 3
 
     status = send_command(isp, SelectType.AURO_STRENGTH, cmd_id, params)

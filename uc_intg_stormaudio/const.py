@@ -6,7 +6,22 @@ This module contains constants used throughout the integration.
 :license: Mozilla Public License Version 2.0, see LICENSE for more details.
 """
 
-from enum import StrEnum
+from enum import IntEnum, StrEnum
+
+MIN_VOLUME = 0
+MAX_VOLUME = 100
+MIN_TONE_CONTROL = -6
+MAX_TONE_CONTROL = 6
+
+
+class UpmixerMode(IntEnum):
+    """Upmixer modes of a StormAudio device."""
+
+    NATIVE = 0
+    STEREO_DOWNMIX = 1
+    DOLBY_SURROUND = 2
+    DTS_NEURAL_X = 3
+    AURO_MATIC = 4
 
 
 class SimpleCommands(StrEnum):
