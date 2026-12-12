@@ -36,9 +36,9 @@ def _parse_values(payload: str, *, fix_quotes: bool = False) -> list[Any]:
     return json.loads(fix_json(payload) if fix_quotes else payload)
 
 
-def _first_value(payload: str, *, fix_quotes: bool = False) -> Any:
+def _first_value(payload: str) -> Any:
     """Return the first value of the JSON list payload of a response message."""
-    value, *_tail = _parse_values(payload, fix_quotes=fix_quotes)
+    value, *_tail = _parse_values(payload)
     return value
 
 
@@ -215,21 +215,19 @@ class StormAudioDevice(PersistentConnectionDevice):
                 attributes.sources[input_name] = input_id
                 return False
             case StormAudioResponses.INPUT_X:
-                attributes.source_id = _first_value(payload, fix_quotes=True)
+                attributes.source_id = _first_value(payload)
             case StormAudioResponses.PRESET_LIST_X:
                 preset_name, preset_id, *_tail = _parse_values(payload, fix_quotes=True)
                 attributes.presets[preset_name] = preset_id
                 return False
             case StormAudioResponses.PRESET_X:
-                attributes.preset_id = _first_value(payload, fix_quotes=True)
+                attributes.preset_id = _first_value(payload)
             case StormAudioResponses.LOUDNESS_X:
                 attributes.loudness_mode_id = _first_value(payload)
             case StormAudioResponses.SURROUND_MODE_X:
-                attributes.upmixer_mode_id = _first_value(payload, fix_quotes=True)
+                attributes.upmixer_mode_id = _first_value(payload)
             case StormAudioResponses.ALLOWED_MODE_X:
-                attributes.actual_upmixer_mode_id = _first_value(
-                    payload, fix_quotes=True
-                )
+                attributes.actual_upmixer_mode_id = _first_value(payload)
             case StormAudioResponses.VOLUME_X:
                 # The UC remotes currently only support absolute volume scales.
                 # That's why we need to convert the relative values from the ISPs.
