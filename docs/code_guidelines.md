@@ -22,9 +22,10 @@ They can also be run anytime on a local developer machine:
 uv run ruff check
 uv run ruff format --check
 uv run ty check
+uv run pytest
 ```
 
-The same checks also run as pre-commit hooks.
+The linters and type checker also run as pre-commit hooks. Unit tests live in `tests/`.
 
 ### Format Code
 ```shell

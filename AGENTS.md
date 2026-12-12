@@ -14,6 +14,7 @@ Run the same checks as CI (Ruff handles linting, import sorting, and formatting;
 uv run ruff check
 uv run ruff format --check
 uv run ty check
+uv run pytest
 ```
 
 To apply fixes and formatting, use `uv run ruff check --fix` and `uv run ruff format`. For a focused check of one module, pass its path, for example:
@@ -23,7 +24,7 @@ uv run ruff check uc_intg_stormaudio/device.py
 uv run ruff format --check uc_intg_stormaudio/device.py
 ```
 
-There is no automated test suite in the repository. For an end-to-end development run, use `docker compose up --remove-orphans --build --watch --pull=always` to start the integration with the Unfolded Circle Core Simulator and the TCP echo server.
+Unit tests live in `tests/` and use pytest; run a single test with `uv run pytest tests/test_device.py::test_processor_state`. They cover pure parsing logic (`helpers.py`) and response handling in `StormAudioDevice._handle_message`. For an end-to-end development run, use `docker compose up --remove-orphans --build --watch --pull=always` to start the integration with the Unfolded Circle Core Simulator and the TCP echo server.
 
 Build the PyInstaller driver bundle like CI with `docker build --platform linux/arm64 --target driver --output dist .`. All Dockerfile stages share the `debian:bookworm-slim` base, whose glibc must stay compatible with the Remote firmware (glibc 2.38).
 

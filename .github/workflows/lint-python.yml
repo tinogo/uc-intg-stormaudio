@@ -27,3 +27,6 @@ jobs:
 
       - name: Run ty
         run: uv run ty check
+
+      - name: Run tests
+        run: uv run pytest
