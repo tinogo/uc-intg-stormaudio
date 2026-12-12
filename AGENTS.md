@@ -8,11 +8,12 @@ The project requires Python 3.14+ and `uv`. Install the development dependencies
 uv sync --locked
 ```
 
-Run the same checks as CI (Ruff handles linting, import sorting, and formatting):
+Run the same checks as CI (Ruff handles linting, import sorting, and formatting; ty handles type checking):
 
 ```bash
 uv run ruff check
 uv run ruff format --check
+uv run ty check
 ```
 
 To apply fixes and formatting, use `uv run ruff check --fix` and `uv run ruff format`. For a focused check of one module, pass its path, for example:

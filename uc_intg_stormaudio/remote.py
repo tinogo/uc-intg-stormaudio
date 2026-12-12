@@ -116,6 +116,8 @@ class StormAudioRemote(Remote, Entity):
                 case remote.Commands.SEND_CMD:
                     if params:
                         command = params.get("command", None)
+                        if not command:
+                            return StatusCodes.BAD_REQUEST
                         repeat = params.get("repeat", 1)
                         delay = params.get("delay", 100)
                         await self._handle_send_cmd(command, repeat, delay)
@@ -126,7 +128,9 @@ class StormAudioRemote(Remote, Entity):
 
                 case remote.Commands.SEND_CMD_SEQUENCE:
                     if params:
-                        command_list = params.get("sequence") if params else None
+                        command_list = params.get("sequence")
+                        if not command_list:
+                            return StatusCodes.BAD_REQUEST
                         repeat = params.get("repeat", 1)
                         delay = params.get("delay", 100)
 

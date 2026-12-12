@@ -132,14 +132,20 @@ class StormAudioMediaPlayer(MediaPlayer, Entity):
                 # complex commands (with parameters)
                 case media_player.Commands.VOLUME:
                     volume = params.get("volume") if params else None
+                    if volume is None:
+                        return StatusCodes.BAD_REQUEST
                     await self._device.volume_x(volume)
 
                 case media_player.Commands.SELECT_SOURCE:
                     source = params.get("source") if params else None
+                    if not source:
+                        return StatusCodes.BAD_REQUEST
                     await self._device.select_source(source)
 
                 case media_player.Commands.SELECT_SOUND_MODE:
                     mode = params.get("mode") if params else None
+                    if not mode:
+                        return StatusCodes.BAD_REQUEST
                     await self._device.select_sound_mode(mode)
 
                 # --- unhandled commands ---

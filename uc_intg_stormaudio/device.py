@@ -45,7 +45,7 @@ class StormAudioDevice(PersistentConnectionDevice):
         self._client = StormAudioClient(self.address, self.device_config.port)
 
     @property
-    def address(self) -> str | None:
+    def address(self) -> str:
         """Return the device address."""
         return self._device_config.address
 
@@ -58,6 +58,10 @@ class StormAudioDevice(PersistentConnectionDevice):
     def log_id(self) -> str:
         """Return a log identifier for debugging."""
         return self.name if self.name else self.identifier
+
+    def get_device_attributes(self, entity_id: str) -> dict[str, Any]:
+        """Return no extra attributes; entities synchronize their own state."""
+        return {}
 
     @property
     def name(self) -> str:
@@ -515,7 +519,7 @@ class StormAudioDevice(PersistentConnectionDevice):
         """Toggle mute of the StormAudio processor."""
         await self._send_command(StormAudioCommands.MUTE_TOGGLE)
 
-    async def volume_x(self, volume):
+    async def volume_x(self, volume: int):
         """Set the volume of the StormAudio processor."""
         # The UC remotes only support absolute volume scales for now.
         # That's why we need to convert the relative values from the ISPs.

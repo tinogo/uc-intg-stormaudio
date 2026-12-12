@@ -9,6 +9,13 @@ from dataclasses import dataclass, field
 from uc_intg_stormaudio.const import StormAudioStates
 
 
+def _key_for_value(mapping: dict[str, int], value: int | None) -> str | None:
+    """Return the first key mapped to the given value, or None if not found."""
+    if value is None:
+        return None
+    return next((key for key, val in mapping.items() if val == value), None)
+
+
 @dataclass
 class StormAudioDeviceAttributes:
     """
@@ -102,12 +109,7 @@ class StormAudioDeviceAttributes:
     @property
     def auro_preset(self) -> str | None:
         """Returns the current Auro-Matic preset."""
-        try:
-            return list(self.auro_presets.keys())[
-                list(self.auro_presets.values()).index(self.auro_preset_id)
-            ]
-        except ValueError:
-            return None
+        return _key_for_value(self.auro_presets, self.auro_preset_id)
 
     @property
     def auro_preset_list(self) -> list[str]:
@@ -115,24 +117,19 @@ class StormAudioDeviceAttributes:
         return list(self.auro_presets.keys())
 
     @property
-    def dolby_mode(self) -> str:
+    def dolby_mode(self) -> str | None:
         """Returns the current dolby mode setting."""
         return self.dolby_modes.get(self.dolby_mode_id)
 
     @property
-    def loudness(self) -> str:
+    def loudness(self) -> str | None:
         """Returns the current loudness setting."""
         return self.loudness_modes.get(self.loudness_mode_id)
 
     @property
     def preset(self) -> str | None:
         """Returns the current preset."""
-        try:
-            return list(self.presets.keys())[
-                list(self.presets.values()).index(self.preset_id)
-            ]
-        except ValueError:
-            return None
+        return _key_for_value(self.presets, self.preset_id)
 
     @property
     def preset_list(self) -> list[str]:
@@ -147,22 +144,12 @@ class StormAudioDeviceAttributes:
     @property
     def sound_mode(self) -> str | None:
         """Returns the current sound mode."""
-        try:
-            return list(self.upmixer_modes.keys())[
-                list(self.upmixer_modes.values()).index(self.upmixer_mode_id)
-            ]
-        except ValueError:
-            return None
+        return _key_for_value(self.upmixer_modes, self.upmixer_mode_id)
 
     @property
     def actual_sound_mode(self) -> str | None:
         """Returns the current actual sound mode."""
-        try:
-            return list(self.upmixer_modes.keys())[
-                list(self.upmixer_modes.values()).index(self.actual_upmixer_mode_id)
-            ]
-        except ValueError:
-            return None
+        return _key_for_value(self.upmixer_modes, self.actual_upmixer_mode_id)
 
     @property
     def source_list(self) -> list[str]:
@@ -172,9 +159,4 @@ class StormAudioDeviceAttributes:
     @property
     def source(self) -> str | None:
         """Returns the current source."""
-        try:
-            return list(self.sources.keys())[
-                list(self.sources.values()).index(self.source_id)
-            ]
-        except ValueError:
-            return None
+        return _key_for_value(self.sources, self.source_id)
