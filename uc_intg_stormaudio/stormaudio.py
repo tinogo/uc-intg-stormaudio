@@ -9,6 +9,7 @@ This module handles the TCP/Telnet connection to the StormAudio device.
 import asyncio
 import logging
 from asyncio import StreamReader, StreamWriter
+from collections.abc import Sequence
 
 _LOG = logging.getLogger(__name__)
 
@@ -48,20 +49,30 @@ class StormAudioClient:
         writer.write((command + "\n").encode())
         await writer.drain()
 
-    async def wait_for_response(
-        self, pattern: str, timeout: float = 1.0, prefix_match: bool = False
+    async def send_commands_and_wait(
+        self,
+        connection: tuple[StreamReader, StreamWriter],
+        commands: Sequence[str],
+        pattern: str,
+        timeout: float = 1.0,
+        prefix_match: bool = False,
     ) -> str | None:
-        """Wait for a specific response from the device."""
-        future = asyncio.get_running_loop().create_future()
-        self._waiters.append((pattern, future, prefix_match))
+        """Send commands to the device and wait for a specific response."""
+        future: asyncio.Future[str] = asyncio.get_running_loop().create_future()
+        waiter = (pattern, future, prefix_match)
+        # Register the waiter before sending, so a fast response can't be missed.
+        self._waiters.append(waiter)
 
         try:
+            for command in commands:
+                await self.send_command(connection, command)
             return await asyncio.wait_for(future, timeout=timeout)
         except TimeoutError:
             _LOG.warning("[%s] Timeout waiting for response: %s", self.log_id, pattern)
-            if (pattern, future, prefix_match) in self._waiters:
-                self._waiters.remove((pattern, future, prefix_match))
             return None
+        finally:
+            if waiter in self._waiters:
+                self._waiters.remove(waiter)
 
     def _notify_waiters(self, message: str) -> None:
         for waiter in self._waiters[:]:
