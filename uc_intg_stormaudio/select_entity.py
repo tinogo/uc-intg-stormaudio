@@ -8,7 +8,7 @@ import logging
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Literal, cast
+from typing import Any, cast
 
 from ucapi import EntityTypes, Select, StatusCodes
 from ucapi.select import Attributes as SelectAttr
@@ -211,18 +211,27 @@ class StormAudioSelect(Select, Entity):
             params if params else "",
         )
 
-        if self._config.command_mode == CommandMode.DEVICE_NAVIGATION:
-            return await self._handle_device_navigation_command(cmd_id, params)
+        params = params or {}
+        options = self._get_options()
 
-        return await self._handle_list_navigation_command(cmd_id, params)
+        match cmd_id:
+            case SelectCommands.SELECT_OPTION:
+                await self._handle_select_option(params)
+            case SelectCommands.SELECT_FIRST:
+                if options:
+                    await self._call_setter(options[0])
+            case SelectCommands.SELECT_LAST:
+                if options:
+                    await self._call_setter(options[-1])
+            case SelectCommands.SELECT_NEXT:
+                await self._handle_select_next(options, params)
+            case SelectCommands.SELECT_PREVIOUS:
+                await self._handle_select_previous(options, params)
+            case _:
+                _LOG.warning("Unhandled command: %s", cmd_id)
+                return StatusCodes.NOT_IMPLEMENTED
 
-    @staticmethod
-    def _get_command_cycle(params: dict[str, Any] | None) -> bool:
-        return bool((params or {}).get("cycle", False))
-
-    @staticmethod
-    def _get_command_option(params: dict[str, Any] | None) -> Any | None:
-        return (params or {}).get("option")
+        return StatusCodes.OK
 
     def _is_available(self) -> bool:
         if self._config.is_available is None:
@@ -238,47 +247,19 @@ class StormAudioSelect(Select, Entity):
     async def _call_setter(self, option: SelectOption) -> None:
         await self._config.setter(self._device, option)
 
-    async def _handle_list_navigation_command(
-        self,
-        cmd_id: str,
-        params: dict[str, Any] | None,
-    ) -> Literal[StatusCodes.OK]:
-        """Handle list-based select commands for any configured select type."""
-        options = self._get_options()
-        if not options:
-            return StatusCodes.OK
-
-        command_handlers: dict[str, Callable[[], Awaitable[None]]] = {
-            SelectCommands.SELECT_OPTION: lambda: self._handle_list_select_option(
-                params
-            ),
-            SelectCommands.SELECT_FIRST: lambda: self._call_setter(options[0]),
-            SelectCommands.SELECT_LAST: lambda: self._call_setter(options[-1]),
-            SelectCommands.SELECT_NEXT: lambda: self._handle_list_select_next(
-                options, params
-            ),
-            SelectCommands.SELECT_PREVIOUS: lambda: self._handle_list_select_previous(
-                options, params
-            ),
-        }
-
-        handler = command_handlers.get(cmd_id)
-        if handler is not None:
-            await handler()
-
-        return StatusCodes.OK
-
-    async def _handle_list_select_option(self, params: dict[str, Any] | None) -> None:
-        option = self._get_command_option(params)
-        parsed_option = self._config.option_parser(option)
+    async def _handle_select_option(self, params: dict[str, Any]) -> None:
+        parsed_option = self._config.option_parser(params.get("option"))
         if parsed_option is not None:
             await self._call_setter(cast(SelectOption, parsed_option))
 
-    async def _handle_list_select_next(
-        self,
-        options: Sequence[SelectOption],
-        params: dict[str, Any] | None,
+    async def _handle_select_next(
+        self, options: Sequence[SelectOption], params: dict[str, Any]
     ) -> None:
+        if self._config.command_mode == CommandMode.DEVICE_NAVIGATION:
+            if self._config.next_command is not None:
+                await self._config.next_command(self._device)
+            return
+
         current_option = self._config.current_navigation_getter(self._device)
         if current_option is None or current_option not in options:
             return
@@ -286,14 +267,17 @@ class StormAudioSelect(Select, Entity):
         current_index = options.index(current_option)
         if current_index < len(options) - 1:
             await self._call_setter(options[current_index + 1])
-        elif self._get_command_cycle(params):
+        elif params.get("cycle", False):
             await self._call_setter(options[0])
 
-    async def _handle_list_select_previous(
-        self,
-        options: Sequence[SelectOption],
-        params: dict[str, Any] | None,
+    async def _handle_select_previous(
+        self, options: Sequence[SelectOption], params: dict[str, Any]
     ) -> None:
+        if self._config.command_mode == CommandMode.DEVICE_NAVIGATION:
+            if self._config.previous_command is not None:
+                await self._config.previous_command(self._device)
+            return
+
         current_option = self._config.current_navigation_getter(self._device)
         if current_option is None or current_option not in options:
             return
@@ -301,60 +285,8 @@ class StormAudioSelect(Select, Entity):
         current_index = options.index(current_option)
         if current_index > 0:
             await self._call_setter(options[current_index - 1])
-        elif self._get_command_cycle(params):
+        elif params.get("cycle", False):
             await self._call_setter(options[-1])
-
-    async def _handle_device_navigation_command(
-        self,
-        cmd_id: str,
-        params: dict[str, Any] | None,
-    ) -> Literal[StatusCodes.OK]:
-        """Handle selects that use dedicated next/previous device methods."""
-        options = self._get_options()
-
-        command_handlers: dict[str, Callable[[], Awaitable[None]]] = {
-            SelectCommands.SELECT_OPTION: lambda: self._handle_device_select_option(
-                params
-            ),
-            SelectCommands.SELECT_FIRST: lambda: self._handle_device_select_first(
-                options
-            ),
-            SelectCommands.SELECT_LAST: lambda: self._handle_device_select_last(
-                options
-            ),
-            SelectCommands.SELECT_NEXT: self._handle_device_select_next,
-            SelectCommands.SELECT_PREVIOUS: self._handle_device_select_previous,
-        }
-
-        handler = command_handlers.get(cmd_id)
-        if handler is not None:
-            await handler()
-
-        return StatusCodes.OK
-
-    async def _handle_device_select_option(self, params: dict[str, Any] | None) -> None:
-        option = self._get_command_option(params)
-        parsed_option = self._config.option_parser(option)
-        if parsed_option is not None:
-            await self._call_setter(cast(SelectOption, parsed_option))
-
-    async def _handle_device_select_first(
-        self, options: Sequence[SelectOption]
-    ) -> None:
-        if options:
-            await self._call_setter(options[0])
-
-    async def _handle_device_select_last(self, options: Sequence[SelectOption]) -> None:
-        if options:
-            await self._call_setter(options[-1])
-
-    async def _handle_device_select_next(self) -> None:
-        if self._config.next_command is not None:
-            await self._config.next_command(self._device)
-
-    async def _handle_device_select_previous(self) -> None:
-        if self._config.previous_command is not None:
-            await self._config.previous_command(self._device)
 
     def map_entity_states(self, device_state: StormAudioStates) -> SelectStates:
         """Convert a device-specific state to a UC API entity state."""
