@@ -57,7 +57,7 @@ updates:
       - "*"
     multi-ecosystem-group: "uv-version"
     cooldown:
-      default-days: 3
+      default-days: 1
 
   - package-ecosystem: "pre-commit"
     directory: "/"
@@ -65,4 +65,4 @@ updates:
       - "*"
     multi-ecosystem-group: "uv-version"
     cooldown:
-      default-days: 3
+      default-days: 1
