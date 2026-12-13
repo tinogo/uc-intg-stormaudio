@@ -80,7 +80,9 @@ only_mutate = [
     "uc_intg_stormaudio/device_attributes.py",
     "uc_intg_stormaudio/helpers.py",
     "uc_intg_stormaudio/media_player.py",
+    "uc_intg_stormaudio/number.py",
     "uc_intg_stormaudio/remote.py",
     "uc_intg_stormaudio/select_entity.py",
+    "uc_intg_stormaudio/sensor.py",
     "uc_intg_stormaudio/simple_commands.py",
 ]
