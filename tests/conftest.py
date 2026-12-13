@@ -1,8 +1,9 @@
 """Shared fixtures for the tests."""
 
 import asyncio
+import inspect
 from collections.abc import Iterator
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -24,3 +25,18 @@ def isp(monkeypatch: pytest.MonkeyPatch) -> Iterator[DeviceUnderTest]:
     monkeypatch.setattr(device, "update_config", update_config)
     yield DeviceUnderTest(device, loop, push_update, update_config)
     loop.close()
+
+
+@pytest.fixture
+def device_calls(isp: DeviceUnderTest, monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+    """Replace the public device commands and record their calls."""
+    recorder = MagicMock()
+    for name, method in vars(StormAudioDevice).items():
+        # mutmut adds a copy of each method per mutant, with non-ASCII names.
+        is_command = name.isascii() and not name.startswith("_")
+        if not is_command or not inspect.iscoroutinefunction(method):
+            continue
+        mock = AsyncMock()
+        recorder.attach_mock(mock, name)
+        monkeypatch.setattr(isp.device, name, mock)
+    return recorder
