@@ -17,12 +17,22 @@
       "hidden": false
     },
     {
+      "type": "build",
+      "section": "Miscellaneous",
+      "hidden": false
+    },
+    {
       "type": "chore",
       "section": "Miscellaneous",
       "hidden": false
     },
     {
       "type": "refactor",
+      "section": "Miscellaneous",
+      "hidden": false
+    },
+    {
+      "type": "test",
       "section": "Miscellaneous",
       "hidden": false
     },
