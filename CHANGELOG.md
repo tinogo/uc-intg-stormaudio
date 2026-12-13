@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.30.2](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.1...v0.30.2) (2026-12-13)
+
+
+### Miscellaneous
+
+* move the entities into the dedicated subfolder ([a0ae5a2](https://github.com/tinogo/uc-intg-stormaudio/commit/a0ae5a2f6a873662a6e265dd5f669e6915200a98))
+
 ## [0.30.1](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.0...v0.30.1) (2026-12-13)
 
 
