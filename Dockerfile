@@ -2,8 +2,11 @@
 # with the Remote firmware (glibc 2.38)
 FROM debian:bookworm-slim AS base
 
+# Separate stage so Dependabot can bump the uv image tag
+FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
+
 FROM base AS python
-COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /bin/
+COPY --from=uv /uv /bin/
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
