@@ -11,6 +11,16 @@ _Changes in the next release_
 
 ---
 
+## [0.30.1](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.0...v0.30.1) (2026-12-13)
+
+
+### Miscellaneous
+
+* enforce module layering with ArchUnitPython ([#248](https://github.com/tinogo/uc-intg-stormaudio/issues/248)) ([41c12a8](https://github.com/tinogo/uc-intg-stormaudio/commit/41c12a80deb3cfefec46b5894b0527a18daec633))
+* make more conventional commit prefixes visible in the changelog ([5f3e317](https://github.com/tinogo/uc-intg-stormaudio/commit/5f3e3173285124d1923d0eedf7fa28a79e0a296d))
+* optimize mutmut's cache ([e17f692](https://github.com/tinogo/uc-intg-stormaudio/commit/e17f692e465d95a621d4320828e6c5acc00f1db7))
+* strip asserts and docstrings from the driver bundle ([c0c6768](https://github.com/tinogo/uc-intg-stormaudio/commit/c0c6768dcef9bb081f87e7b78570371e12e06aa8))
+
 ## [0.30.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.29.3...v0.30.0) (2026-12-13)
 
 
