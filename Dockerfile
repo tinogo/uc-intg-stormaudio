@@ -2,8 +2,9 @@
 # with the Remote firmware (glibc 2.38)
 FROM debian:bookworm-slim AS base
 
-# Separate stage so Dependabot can bump the uv image tag
-FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
+# Separate stage so Dependabot can bump the uv image tag; Docker Hub provides the
+# publication dates Dependabot needs for its cooldown
+FROM astral/uv:0.13.10 AS uv
 
 FROM base AS python
 COPY --from=uv /uv /bin/
