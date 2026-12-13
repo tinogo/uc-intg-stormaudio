@@ -1,4 +1,13 @@
 version: 2
+multi-ecosystem-groups:
+  uv-version:
+    schedule:
+      interval: "daily"
+      time: "09:00"
+      timezone: "UTC"
+    commit-message:
+      prefix: "chore(deps)"
+
 updates:
   - package-ecosystem: "uv"
     directory: "/"
@@ -40,21 +49,20 @@ updates:
           - "minor"
           - "patch"
 
+  # uv is pinned in the Dockerfile and in .pre-commit-config.yaml; one grouped PR
+  # keeps both pins in sync (enforced by tests/test_uv_versions.py)
   - package-ecosystem: "docker"
     directory: "/"
-    schedule:
-      interval: "daily"
-      time: "09:00"
-      timezone: "UTC"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "uv-version"
     cooldown:
       default-days: 3
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      docker:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
+
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "uv-version"
+    cooldown:
+      default-days: 3

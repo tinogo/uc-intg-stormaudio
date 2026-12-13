@@ -120,5 +120,9 @@ cache_invalidation_exclude = [
     "release-please-config.json",
 ]
 # The architecture rules analyse source files statically and cannot kill mutants;
-# mutmut's instrumented copies would also break the lines-of-code rule.
-pytest_add_cli_args = ["--ignore=tests/test_architecture.py"]
+# mutmut's instrumented copies would also break the lines-of-code rule. The uv
+# version check only reads build files, which mutmut does not copy.
+pytest_add_cli_args = [
+    "--ignore=tests/test_architecture.py",
+    "--ignore=tests/test_uv_versions.py",
+]
