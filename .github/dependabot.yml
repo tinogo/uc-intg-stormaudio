@@ -1,6 +1,6 @@
 version: 2
 multi-ecosystem-groups:
-  uv:
+  uv-version:
     schedule:
       interval: "daily"
       time: "09:00"
@@ -55,7 +55,7 @@ updates:
     directory: "/"
     patterns:
       - "*"
-    multi-ecosystem-group: "uv"
+    multi-ecosystem-group: "uv-version"
     cooldown:
       default-days: 3
     open-pull-requests-limit: 5
@@ -64,7 +64,7 @@ updates:
     directory: "/"
     patterns:
       - "*"
-    multi-ecosystem-group: "uv"
+    multi-ecosystem-group: "uv-version"
     cooldown:
       default-days: 3
     open-pull-requests-limit: 5
