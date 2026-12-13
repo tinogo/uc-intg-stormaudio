@@ -83,6 +83,9 @@ only_mutate = [
     "uc_intg_stormaudio/helpers.py",
     "uc_intg_stormaudio/simple_commands.py",
 ]
+# Log calls, including their arguments on the following lines, are not part of the
+# tested behavior.
+do_not_mutate_patterns = ['_LOG\.\w+\(']
 # Re-test every mutant when a non-Python file or tests/conftest.py changes; without
 # tests, tests/helpers.py is not watched by default.
 on_dependency_change = "rerun"

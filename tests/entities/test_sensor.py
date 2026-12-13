@@ -1,6 +1,6 @@
 """Tests for the sensor entities."""
 
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock
 
 import pytest
@@ -98,6 +98,12 @@ def test_sensor_is_set_up_from_the_type(
     assert sensor.features == []
     assert sensor.device_class == device_class
     assert sensor.options == options
+    assert sensor.attributes == {}
+
+
+def test_unsupported_sensor_type_is_rejected(isp: DeviceUnderTest) -> None:
+    with pytest.raises(ValueError, match="Unsupported sensor type: unknown"):
+        StormAudioSensor(isp.device, cast(SensorType, "unknown"))
 
 
 @pytest.mark.parametrize(

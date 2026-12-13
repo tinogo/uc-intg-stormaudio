@@ -31,9 +31,9 @@ _LOG = logging.getLogger(__name__)
 MAX_TIME_OUT = 9  # the current command timeout is 10 seconds. Therefore, we need to be below that threshold.
 
 
-def _parse_values(payload: str, *, fix_quotes: bool = False) -> list[Any]:
+def _parse_values(payload: str) -> list[Any]:
     """Parse the JSON list payload of a response message."""
-    return json.loads(fix_json(payload) if fix_quotes else payload)
+    return json.loads(payload)
 
 
 def _first_value(payload: str) -> Any:
@@ -211,13 +211,13 @@ class StormAudioDevice(PersistentConnectionDevice):
             case StormAudioResponses.VIDEO_HDMI_2_HDR_X:
                 attributes.hdmi_2.hdr = _first_value(payload)
             case StormAudioResponses.INPUT_LIST_X:
-                input_name, input_id, *_tail = _parse_values(payload, fix_quotes=True)
+                input_name, input_id, *_tail = _parse_values(fix_json(payload))
                 attributes.sources[input_name] = input_id
                 return False
             case StormAudioResponses.INPUT_X:
                 attributes.source_id = _first_value(payload)
             case StormAudioResponses.PRESET_LIST_X:
-                preset_name, preset_id, *_tail = _parse_values(payload, fix_quotes=True)
+                preset_name, preset_id, *_tail = _parse_values(fix_json(payload))
                 attributes.presets[preset_name] = preset_id
                 return False
             case StormAudioResponses.PRESET_X:

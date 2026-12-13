@@ -1,6 +1,6 @@
 """Tests for the number entities."""
 
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock, call
 
 import pytest
@@ -71,6 +71,12 @@ def test_number_is_set_up_from_the_type(
         Options.DECIMALS: 0,
         Options.READABLE: True,
     }
+    assert number.attributes == {}
+
+
+def test_unsupported_number_type_is_rejected(isp: DeviceUnderTest) -> None:
+    with pytest.raises(ValueError, match="Unsupported number type: unknown"):
+        StormAudioNumber(isp.device, cast(NumberType, "unknown"))
 
 
 @pytest.mark.parametrize("number_type", list(NumberType))

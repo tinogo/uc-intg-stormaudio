@@ -30,7 +30,8 @@ The linters and type checker also run as pre-commit hooks. Unit tests live in `t
 ### Mutation Testing
 
 [mutmut](https://github.com/boxed/mutmut) checks how well the tests catch bugs. It changes the code in small ways
-(e.g. `<` to `<=`) and runs the tests for each change. A *surviving* mutant is a change no test noticed.
+(e.g. `<` to `<=`) and runs the tests for each change. A *surviving* mutant is a change no test noticed. Log calls
+(`_LOG.*(...)`) are not mutated (`do_not_mutate_patterns` in `pyproject.toml`), as their messages are not tested.
 
 ```shell
 uv run mutmut run      # mutate the modules listed under [tool.mutmut] in pyproject.toml
