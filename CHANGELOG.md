@@ -11,6 +11,33 @@ _Changes in the next release_
 
 ---
 
+## [0.30.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.29.3...v0.30.0) (2026-12-13)
+
+
+### Features
+
+* add a number entity for the Auro-Matic strength ([#247](https://github.com/tinogo/uc-intg-stormaudio/issues/247)) ([948537f](https://github.com/tinogo/uc-intg-stormaudio/commit/948537fe1bd7c76b67a866aa45e3a1101cb65e5d))
+
+
+### Bug Fixes
+
+* log unexpected errors with tracebacks and report them as server errors ([#229](https://github.com/tinogo/uc-intg-stormaudio/issues/229)) ([69b3548](https://github.com/tinogo/uc-intg-stormaudio/commit/69b35487b992be3b9ad3f1f996602e8fb8dc2dd7))
+* register response waiters before sending commands ([#226](https://github.com/tinogo/uc-intg-stormaudio/issues/226)) ([24ae7d6](https://github.com/tinogo/uc-intg-stormaudio/commit/24ae7d6912e463e3626cf24d5319a0b3adb61806))
+* show the HDMI-2 input name in the HDMI-2 video stream sensor ([#222](https://github.com/tinogo/uc-intg-stormaudio/issues/222)) ([304b122](https://github.com/tinogo/uc-intg-stormaudio/commit/304b1222bbdeda8c5aac217be7b8c6f7d826cb93))
+
+
+### Miscellaneous
+
+* drop the JSON quote fixing for numeric responses ([#237](https://github.com/tinogo/uc-intg-stormaudio/issues/237)) ([2ac3468](https://github.com/tinogo/uc-intg-stormaudio/commit/2ac3468c5accd77475a09c5c05058798b4120ccf))
+* enable stricter Ruff lint rules ([#228](https://github.com/tinogo/uc-intg-stormaudio/issues/228)) ([11dffeb](https://github.com/tinogo/uc-intg-stormaudio/commit/11dffeb41dfc9ba067bbd6eaa09ee9ab4e3edfab))
+* introduce mutation testing with mutmut ([#235](https://github.com/tinogo/uc-intg-stormaudio/issues/235)) ([148c953](https://github.com/tinogo/uc-intg-stormaudio/commit/148c953df1619abd52d58a35c65bc134301a740c))
+* merge the duplicated select entity command handlers ([#230](https://github.com/tinogo/uc-intg-stormaudio/issues/230)) ([099c857](https://github.com/tinogo/uc-intg-stormaudio/commit/099c857d573e04034574a776804b62c4db04848f))
+* replace magic numbers with named constants ([#231](https://github.com/tinogo/uc-intg-stormaudio/issues/231)) ([3c4822c](https://github.com/tinogo/uc-intg-stormaudio/commit/3c4822c19068ff3bc80d4ad86f028f6f4fd1f58a))
+* share the tone control and value command logic ([#227](https://github.com/tinogo/uc-intg-stormaudio/issues/227)) ([782f98f](https://github.com/tinogo/uc-intg-stormaudio/commit/782f98fd7b9f2ceafea6aa7a1c2a182af65a4724))
+* simplify the device response message handler ([#224](https://github.com/tinogo/uc-intg-stormaudio/issues/224)) ([fb16761](https://github.com/tinogo/uc-intg-stormaudio/commit/fb167612dce241ca24adaca7704302bf0ac737a4))
+* simplify the quote check in fix_json ([#245](https://github.com/tinogo/uc-intg-stormaudio/issues/245)) ([2650086](https://github.com/tinogo/uc-intg-stormaudio/commit/2650086753edbc4bf0630c03de76d30b81e4c2c1))
+* store HDMI output information in a typed dataclass ([#223](https://github.com/tinogo/uc-intg-stormaudio/issues/223)) ([35a3ede](https://github.com/tinogo/uc-intg-stormaudio/commit/35a3ede9e3ecadc7af21c40cd10ba24b9c2b495f))
+
 ## [0.29.3](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.29.2...v0.29.3) (2026-12-12)
 
 
