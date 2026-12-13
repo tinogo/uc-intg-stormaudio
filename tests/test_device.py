@@ -170,6 +170,14 @@ def test_custom_preset_state_does_not_change_the_preset(
     assert isp.attributes.preset_id == 247
 
 
+def test_unknown_preset_id_has_no_preset_name(isp: DeviceUnderTest) -> None:
+    isp.attributes.presets = {"Default": 175}
+
+    isp.handle("ssp.preset.[247]")
+
+    assert isp.attributes.preset is None
+
+
 @pytest.mark.parametrize(
     "message", ["ssp.unknown.[1]", "ssp.inputZone2.[0]", "ssp.dim.off", ""]
 )

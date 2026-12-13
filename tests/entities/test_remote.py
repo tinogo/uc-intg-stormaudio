@@ -35,6 +35,7 @@ def test_remote_is_set_up_from_the_config(isp: DeviceUnderTest) -> None:
     assert remote.options == {
         "simple_commands": [member.value for member in SimpleCommands]
     }
+    assert remote.attributes == {}
 
 
 def send_command(

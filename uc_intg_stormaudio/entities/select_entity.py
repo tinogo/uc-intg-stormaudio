@@ -8,7 +8,7 @@ import logging
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, cast
+from typing import Any
 
 from ucapi import EntityTypes, Select, StatusCodes
 from ucapi.select import Attributes as SelectAttr
@@ -73,7 +73,6 @@ class ResolvedSelectConfig:
 
     identifier: str
     name: str
-    attributes: Any
     entity_config: SelectEntityConfig[Any]
 
 
@@ -165,7 +164,7 @@ class StormAudioSelect(Select, Entity):
         super().__init__(
             identifier=select_config.identifier,
             name=select_config.name,
-            attributes=select_config.attributes,
+            attributes={},
             cmd_handler=self.handle_command,
         )
 
@@ -188,7 +187,6 @@ class StormAudioSelect(Select, Entity):
         return ResolvedSelectConfig(
             identifier=select_entity_id,
             name=f"{device.name} Select: {config.name}",
-            attributes=self._device.get_device_attributes(select_entity_id),
             entity_config=config,
         )
 
@@ -252,7 +250,7 @@ class StormAudioSelect(Select, Entity):
 
         parsed_option = self._config.option_parser(params.get("option"))
         if parsed_option is not None:
-            await self._call_setter(cast(SelectOption, parsed_option))
+            await self._call_setter(parsed_option)
 
     async def _handle_select_next(
         self, options: Sequence[SelectOption], params: dict[str, Any]
@@ -269,7 +267,7 @@ class StormAudioSelect(Select, Entity):
         current_index = options.index(current_option)
         if current_index < len(options) - 1:
             await self._call_setter(options[current_index + 1])
-        elif params.get("cycle", False):
+        elif params.get("cycle"):
             await self._call_setter(options[0])
 
     async def _handle_select_previous(
@@ -287,7 +285,7 @@ class StormAudioSelect(Select, Entity):
         current_index = options.index(current_option)
         if current_index > 0:
             await self._call_setter(options[current_index - 1])
-        elif params.get("cycle", False):
+        elif params.get("cycle"):
             await self._call_setter(options[-1])
 
     def map_entity_states(self, device_state: StormAudioStates) -> SelectStates:

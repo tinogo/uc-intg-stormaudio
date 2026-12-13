@@ -1,17 +1,27 @@
 """Tests for the commands of the select entities."""
 
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock, call
 
 import pytest
 from ucapi import StatusCodes
+from ucapi.select import Attributes as SelectAttr
 from ucapi.select import Commands as SelectCommands
+from ucapi.select import States as SelectStates
 
 from tests.helpers import DeviceUnderTest
+from uc_intg_stormaudio.const import StormAudioStates, UpmixerMode
 from uc_intg_stormaudio.device_attributes import StormAudioDeviceAttributes
 from uc_intg_stormaudio.entities.select_entity import SelectType, StormAudioSelect
 
 PRESETS = {"Movie": 1, "Music": 2, "Night": 3}
+
+SELECT_NAMES = {
+    SelectType.AURO_PRESET: "Auro-Matic Preset",
+    SelectType.AURO_STRENGTH: "Auro-Matic Strength",
+    SelectType.PRESET: "Preset",
+    SelectType.SOUND_MODE: "Sound mode",
+}
 
 
 def send_command(
@@ -21,7 +31,78 @@ def send_command(
     params: dict[str, Any] | None = None,
 ) -> StatusCodes:
     select = StormAudioSelect(isp.device, select_type)
-    return isp.loop.run_until_complete(select.handle_command(select, cmd_id, params))
+    return isp.loop.run_until_complete(select.command(cmd_id, params, websocket=None))
+
+
+def get_attributes(isp: DeviceUnderTest, select_type: SelectType) -> dict[str, Any]:
+    """Return the attributes the select reports for the current device state."""
+    select = StormAudioSelect(isp.device, select_type)
+    update = MagicMock()
+    select.update = update
+    isp.loop.run_until_complete(select.sync_state())
+    update.assert_called_once()
+    return update.call_args.args[0]
+
+
+def test_every_select_type_is_tested() -> None:
+    assert set(SELECT_NAMES) == set(SelectType)
+
+
+@pytest.mark.parametrize("select_type", list(SelectType))
+def test_select_is_set_up_from_the_type(
+    isp: DeviceUnderTest, select_type: SelectType
+) -> None:
+    select = StormAudioSelect(isp.device, select_type)
+
+    assert select.id == f"select.isp.{select_type}"
+    assert select.name == {"en": f"ISP Select: {SELECT_NAMES[select_type]}"}
+    assert select.attributes == {}
+
+
+def test_unsupported_select_type_is_rejected(isp: DeviceUnderTest) -> None:
+    with pytest.raises(ValueError, match="Unsupported select type: unknown"):
+        StormAudioSelect(isp.device, cast(SelectType, "unknown"))
+
+
+@pytest.mark.parametrize(("auro_strength", "expected_option"), [(7, "7"), (None, None)])
+def test_auro_strength_is_reported_while_auro_matic_is_active(
+    isp: DeviceUnderTest, auro_strength: int | None, expected_option: str | None
+) -> None:
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.actual_upmixer_mode_id = UpmixerMode.AURO_MATIC
+    isp.attributes.auro_strength = auro_strength
+
+    assert get_attributes(isp, SelectType.AURO_STRENGTH) == {
+        SelectAttr.STATE: SelectStates.ON,
+        SelectAttr.CURRENT_OPTION: expected_option,
+        SelectAttr.OPTIONS: list(range(16)),
+    }
+
+
+def test_auro_strength_is_unavailable_without_auro_matic(
+    isp: DeviceUnderTest,
+) -> None:
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.actual_upmixer_mode_id = UpmixerMode.NATIVE
+    isp.attributes.auro_strength = 7
+
+    assert get_attributes(isp, SelectType.AURO_STRENGTH) == {
+        SelectAttr.STATE: SelectStates.UNAVAILABLE,
+        SelectAttr.CURRENT_OPTION: None,
+        SelectAttr.OPTIONS: [],
+    }
+
+
+def test_sound_mode_reports_the_actual_sound_mode(isp: DeviceUnderTest) -> None:
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.upmixer_mode_id = UpmixerMode.AURO_MATIC
+    isp.attributes.actual_upmixer_mode_id = UpmixerMode.NATIVE
+
+    assert get_attributes(isp, SelectType.SOUND_MODE) == {
+        SelectAttr.STATE: SelectStates.ON,
+        SelectAttr.CURRENT_OPTION: "Native",
+        SelectAttr.OPTIONS: isp.attributes.sound_mode_list,
+    }
 
 
 @pytest.mark.parametrize(
@@ -35,12 +116,14 @@ def send_command(
         (7, SelectCommands.SELECT_FIRST, None, [call.auro_strength_x(0)]),
         (7, SelectCommands.SELECT_LAST, None, [call.auro_strength_x(15)]),
         (7, SelectCommands.SELECT_NEXT, None, [call.auro_strength_x(8)]),
+        (14, SelectCommands.SELECT_NEXT, None, [call.auro_strength_x(15)]),
         (15, SelectCommands.SELECT_NEXT, None, []),
         (15, SelectCommands.SELECT_NEXT, {"cycle": False}, []),
         (15, SelectCommands.SELECT_NEXT, {"cycle": True}, [call.auro_strength_x(0)]),
         (None, SelectCommands.SELECT_NEXT, None, []),
         (99, SelectCommands.SELECT_NEXT, None, []),
         (7, SelectCommands.SELECT_PREVIOUS, None, [call.auro_strength_x(6)]),
+        (1, SelectCommands.SELECT_PREVIOUS, None, [call.auro_strength_x(0)]),
         (0, SelectCommands.SELECT_PREVIOUS, None, []),
         (
             0,

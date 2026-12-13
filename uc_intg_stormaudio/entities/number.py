@@ -85,7 +85,6 @@ class ResolvedNumberConfig:
 
     identifier: str
     name: str
-    attributes: Any
     entity_config: NumberEntityConfig
 
 
@@ -158,7 +157,7 @@ class StormAudioNumber(Number, Entity):
             identifier=number_config.identifier,
             name=number_config.name,
             features=[NumberFeatures.VALUE],
-            attributes=number_config.attributes,
+            attributes={},
             device_class=self._entity_config.device_class,
             options=self._entity_config.options,
             cmd_handler=self.handle_command,
@@ -182,7 +181,6 @@ class StormAudioNumber(Number, Entity):
         return ResolvedNumberConfig(
             identifier=number_entity_id,
             name=f"{device.name} Number: {config.name}",
-            attributes=self._device.get_device_attributes(number_entity_id),
             entity_config=config,
         )
 

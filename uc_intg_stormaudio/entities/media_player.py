@@ -90,7 +90,7 @@ class StormAudioMediaPlayer(MediaPlayer, Entity):
                 media_player.Features.SELECT_SOUND_MODE,
                 media_player.Features.SELECT_SOURCE,
             ],
-            attributes=device.get_device_attributes(entity_id),
+            attributes={},
             device_class=DeviceClasses.RECEIVER,
             options={
                 media_player.Options.SIMPLE_COMMANDS: [

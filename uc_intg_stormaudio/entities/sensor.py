@@ -82,7 +82,6 @@ class ResolvedSensorConfig:
     identifier: str
     name: str
     device_class: DeviceClasses
-    attributes: Any
     options: dict[str, Any]
     entity_config: SensorEntityConfig
 
@@ -355,7 +354,7 @@ class StormAudioSensor(Sensor, Entity):
             identifier=sensor_config.identifier,
             name=sensor_config.name,
             features=[],
-            attributes=sensor_config.attributes,
+            attributes={},
             device_class=sensor_config.device_class,
             options=sensor_config.options,
         )
@@ -380,7 +379,6 @@ class StormAudioSensor(Sensor, Entity):
             name=f"{device.name} Sensor: {config.name}",
             device_class=config.device_class,
             options=config.options or {},
-            attributes=self._device.get_device_attributes(sensor_entity_id),
             entity_config=config,
         )
 

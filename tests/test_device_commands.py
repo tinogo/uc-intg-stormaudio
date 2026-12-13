@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import Callable, Coroutine
 from typing import Any, cast
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import ANY, AsyncMock, MagicMock
 
 import pytest
 
@@ -355,3 +355,58 @@ def test_close_connection_without_a_connection_does_nothing(
     isp.loop.run_until_complete(isp.device.close_connection())
 
     close.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("send_command", "timeout", "prefix_match"),
+    [
+        (StormAudioDevice.power_on, 9, False),
+        (StormAudioDevice.power_off, 9, False),
+        (StormAudioDevice.power_toggle, 9, False),
+        (StormAudioDevice.mute_on, 5.0, False),
+        (StormAudioDevice.volume_up, 5.0, True),
+    ],
+    ids=["power_on", "power_off", "power_toggle", "mute_on", "volume_up"],
+)
+def test_command_waits_with_its_timeout_and_response_matching(
+    isp: DeviceUnderTest,
+    monkeypatch: pytest.MonkeyPatch,
+    send_command: DeviceCommand,
+    timeout: float,
+    prefix_match: bool,
+) -> None:
+    send_and_wait = AsyncMock()
+    monkeypatch.setattr(isp.device._client, "send_commands_and_wait", send_and_wait)
+    connection = (MagicMock(), MagicMock())
+    isp.device._connection = connection
+
+    isp.loop.run_until_complete(send_command(isp.device))
+
+    send_and_wait.assert_awaited_once_with(connection, ANY, ANY, timeout, prefix_match)
+
+
+def test_connection_is_established_to_the_configured_address(
+    isp: DeviceUnderTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    connection = (MagicMock(), MagicMock())
+    open_connection = AsyncMock(return_value=connection)
+    monkeypatch.setattr(asyncio, "open_connection", open_connection)
+
+    result = isp.loop.run_until_complete(isp.device.establish_connection())
+
+    assert result == connection
+    open_connection.assert_awaited_once_with("127.0.0.1", 23)
+
+
+def test_received_messages_update_the_device(isp: DeviceUnderTest) -> None:
+    async def receive() -> None:
+        reader = asyncio.StreamReader()
+        reader.feed_data(b"ssp.mute.on\n")
+        reader.feed_eof()
+        isp.device._connection = (reader, cast(asyncio.StreamWriter, MagicMock()))
+        await isp.device.maintain_connection()
+
+    isp.loop.run_until_complete(receive())
+
+    assert isp.attributes.muted is True
+    isp.push_update.assert_called_once()

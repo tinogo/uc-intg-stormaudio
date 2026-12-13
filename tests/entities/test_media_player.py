@@ -67,6 +67,7 @@ def test_media_player_is_set_up_from_the_config(isp: DeviceUnderTest) -> None:
     assert media_player.options == {
         Options.SIMPLE_COMMANDS: [member.value for member in SimpleCommands]
     }
+    assert media_player.attributes == {}
 
 
 def test_every_simple_command_has_an_expected_method() -> None:
