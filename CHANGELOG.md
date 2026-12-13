@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.30.3](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.2...v0.30.3) (2026-12-13)
+
+
+### Miscellaneous
+
+* reduce the surviving mutants ([#251](https://github.com/tinogo/uc-intg-stormaudio/issues/251)) ([8aadafe](https://github.com/tinogo/uc-intg-stormaudio/commit/8aadafe696e09b7b47f7ab1b14115c50e1a8458d))
+
 ## [0.30.2](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.1...v0.30.2) (2026-12-13)
 
 
