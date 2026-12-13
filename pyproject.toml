@@ -21,6 +21,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "archunitpython>=1.8.1",
     "mutmut>=3.10.0",
     "pre-commit>=4.5.1",
     "pyinstaller>=6.22.2",
@@ -90,3 +91,6 @@ only_mutate = [
 # tests, tests/helpers.py is not watched by default.
 on_dependency_change = "rerun"
 cache_invalidation_files = ["tests/helpers.py"]
+# The architecture rules analyse source files statically and cannot kill mutants;
+# mutmut's instrumented copies would also break the lines-of-code rule.
+pytest_add_cli_args = ["--ignore=tests/test_architecture.py"]
