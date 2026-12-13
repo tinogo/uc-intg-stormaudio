@@ -11,6 +11,14 @@ _Changes in the next release_
 
 ---
 
+## [0.30.6](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.5...v0.30.6) (2026-12-13)
+
+
+### Miscellaneous
+
+* **deps:** auto-merge Dependabot PRs and shorten the uv cooldown ([#260](https://github.com/tinogo/uc-intg-stormaudio/issues/260)) ([e213e84](https://github.com/tinogo/uc-intg-stormaudio/commit/e213e84e935e9ccbdf1bc5300cf50979cacb4812))
+* **deps:** let Dependabot bump uv in pre-commit and Dockerfile ([#257](https://github.com/tinogo/uc-intg-stormaudio/issues/257)) ([cb0177f](https://github.com/tinogo/uc-intg-stormaudio/commit/cb0177f10982faf1459a41509c0e0f5039ce4f5b))
+
 ## [0.30.5](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.4...v0.30.5) (2026-12-13)
 
 
