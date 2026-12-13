@@ -1,7 +1,7 @@
 """Tests for the commands of the select entities."""
 
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock, call
+from unittest.mock import MagicMock, call
 
 import pytest
 from ucapi import StatusCodes
@@ -11,26 +11,7 @@ from tests.helpers import DeviceUnderTest
 from uc_intg_stormaudio.device_attributes import StormAudioDeviceAttributes
 from uc_intg_stormaudio.select_entity import SelectType, StormAudioSelect
 
-DEVICE_METHODS = [
-    "auro_strength_x",
-    "preset_next",
-    "preset_prev",
-    "preset_x",
-    "select_sound_mode",
-]
-
 PRESETS = {"Movie": 1, "Music": 2, "Night": 3}
-
-
-@pytest.fixture
-def device_calls(isp: DeviceUnderTest, monkeypatch: pytest.MonkeyPatch) -> MagicMock:
-    """Replace the device methods called by the selects and record their calls."""
-    recorder = MagicMock()
-    for name in DEVICE_METHODS:
-        method = AsyncMock()
-        recorder.attach_mock(method, name)
-        monkeypatch.setattr(isp.device, name, method)
-    return recorder
 
 
 def send_command(

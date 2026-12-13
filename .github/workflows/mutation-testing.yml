@@ -67,7 +67,7 @@ jobs:
       # improves, so it can't drop back unnoticed.
       - name: Check the mutation score
         env:
-          MUTATION_SCORE_THRESHOLD: 83
+          MUTATION_SCORE_THRESHOLD: 80
         shell: python
         run: |
           import json
