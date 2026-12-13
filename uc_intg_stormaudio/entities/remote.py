@@ -70,7 +70,7 @@ class StormAudioRemote(Remote, Entity):
                 remote.Features.SEND_CMD,
                 remote.Features.TOGGLE,
             ],
-            attributes=device.get_device_attributes(entity_id),
+            attributes={},
             simple_commands=[member.value for member in SimpleCommands],
             cmd_handler=self.handle_command,
         )

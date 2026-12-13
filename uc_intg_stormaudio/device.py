@@ -70,10 +70,6 @@ class StormAudioDevice(PersistentConnectionDevice):
         """Return a log identifier for debugging."""
         return self.name if self.name else self.identifier
 
-    def get_device_attributes(self, entity_id: str) -> dict[str, Any]:
-        """Return no extra attributes; entities synchronize their own state."""
-        return {}
-
     @property
     def name(self) -> str:
         """Return the device name."""

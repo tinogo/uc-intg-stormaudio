@@ -73,7 +73,6 @@ class ResolvedSelectConfig:
 
     identifier: str
     name: str
-    attributes: Any
     entity_config: SelectEntityConfig[Any]
 
 
@@ -165,7 +164,7 @@ class StormAudioSelect(Select, Entity):
         super().__init__(
             identifier=select_config.identifier,
             name=select_config.name,
-            attributes=select_config.attributes,
+            attributes={},
             cmd_handler=self.handle_command,
         )
 
@@ -188,7 +187,6 @@ class StormAudioSelect(Select, Entity):
         return ResolvedSelectConfig(
             identifier=select_entity_id,
             name=f"{device.name} Select: {config.name}",
-            attributes=self._device.get_device_attributes(select_entity_id),
             entity_config=config,
         )
 
