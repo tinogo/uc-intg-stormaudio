@@ -93,6 +93,7 @@ cache_invalidation_files = ["tests/helpers.py"]
 # Non-Python files that cannot affect the tests (mutmut already skips docs, Markdown,
 # LICENSE, .gitignore, and .pre-commit-config.yaml).
 cache_invalidation_exclude = [
+    ".archignore",
     ".dockerignore",
     ".github/*",
     ".idea/*",

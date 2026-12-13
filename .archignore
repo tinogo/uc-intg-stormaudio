@@ -1,0 +1,2 @@
+# The mutated copies of mutmut break the layering and lines-of-code rules.
+/mutants/
