@@ -91,6 +91,18 @@ only_mutate = [
 # tests, tests/helpers.py is not watched by default.
 on_dependency_change = "rerun"
 cache_invalidation_files = ["tests/helpers.py"]
+# Non-Python files that cannot affect the tests (mutmut already skips docs, Markdown,
+# LICENSE, .gitignore, and .pre-commit-config.yaml).
+cache_invalidation_exclude = [
+    ".dockerignore",
+    ".github/*",
+    ".idea/*",
+    ".release-please-manifest.json",
+    "*Dockerfile",
+    "compose.yml",
+    "driver.json",
+    "release-please-config.json",
+]
 # The architecture rules analyse source files statically and cannot kill mutants;
 # mutmut's instrumented copies would also break the lines-of-code rule.
 pytest_add_cli_args = ["--ignore=tests/test_architecture.py"]
