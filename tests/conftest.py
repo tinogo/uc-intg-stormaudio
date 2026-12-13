@@ -15,16 +15,18 @@ from uc_intg_stormaudio.device import StormAudioDevice
 @pytest.fixture
 def isp(monkeypatch: pytest.MonkeyPatch) -> Iterator[DeviceUnderTest]:
     loop = asyncio.new_event_loop()
-    device = StormAudioDevice(
-        StormAudioConfig(identifier="isp", name="ISP", address="127.0.0.1"),
-        loop=loop,
-    )
-    push_update = MagicMock()
-    update_config = MagicMock()
-    monkeypatch.setattr(device, "push_update", push_update)
-    monkeypatch.setattr(device, "update_config", update_config)
-    yield DeviceUnderTest(device, loop, push_update, update_config)
-    loop.close()
+    try:
+        device = StormAudioDevice(
+            StormAudioConfig(identifier="isp", name="ISP", address="127.0.0.1"),
+            loop=loop,
+        )
+        push_update = MagicMock()
+        update_config = MagicMock()
+        monkeypatch.setattr(device, "push_update", push_update)
+        monkeypatch.setattr(device, "update_config", update_config)
+        yield DeviceUnderTest(device, loop, push_update, update_config)
+    finally:
+        loop.close()
 
 
 @pytest.fixture

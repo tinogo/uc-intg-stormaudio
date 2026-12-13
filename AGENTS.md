@@ -14,7 +14,7 @@ Run the same checks as CI (Ruff handles linting, import sorting, and formatting;
 uv run ruff check
 uv run ruff format --check
 uv run ty check
-uv run pytest
+uv run pytest --cov
 ```
 
 To apply fixes and formatting, use `uv run ruff check --fix` and `uv run ruff format`. For a focused check of one module, pass its path, for example:
@@ -24,7 +24,7 @@ uv run ruff check uc_intg_stormaudio/device.py
 uv run ruff format --check uc_intg_stormaudio/device.py
 ```
 
-Unit tests live in `tests/` and use pytest; run a single test with `uv run pytest tests/test_device.py::test_processor_state`. They cover pure parsing logic (`helpers.py`), response handling in `StormAudioDevice._handle_message`, device commands, and the entities; entity tests live in `tests/entities/`, mirroring the package layout. `tests/test_architecture.py` enforces module layering and allowed `ucapi`/`ucapi_framework` imports with ArchUnitPython; when adding a module, assign it to a layer tuple there (modules in subpackages use their package-relative path, e.g. `entities/sensor`). Mutation testing uses mutmut (`uv run mutmut run`, then `uv run mutmut results`); the mutated modules are configured under `[tool.mutmut]` in `pyproject.toml`, and the results go to the git-ignored `mutants/` folder. For an end-to-end development run, use `docker compose up --remove-orphans --build --watch --pull=always` to start the integration with the Unfolded Circle Core Simulator and the TCP echo server.
+Unit tests live in `tests/` and use pytest; run a single test with `uv run pytest tests/test_device.py::test_processor_state`. They cover pure parsing logic (`helpers.py`), response handling in `StormAudioDevice._handle_message`, device commands, and the entities; entity tests live in `tests/entities/`, mirroring the package layout. `uv run pytest --cov` reports branch coverage and fails below the `fail_under` threshold in `[tool.coverage.report]`; pytest runs with strict markers/config, strict xfail, and warnings as errors. `tests/test_architecture.py` enforces module layering and allowed `ucapi`/`ucapi_framework` imports with ArchUnitPython; when adding a module, assign it to a layer tuple there (modules in subpackages use their package-relative path, e.g. `entities/sensor`). Mutation testing uses mutmut (`uv run mutmut run`, then `uv run mutmut results`); the mutated modules are configured under `[tool.mutmut]` in `pyproject.toml`, and the results go to the git-ignored `mutants/` folder. For an end-to-end development run, use `docker compose up --remove-orphans --build --watch --pull=always` to start the integration with the Unfolded Circle Core Simulator and the TCP echo server.
 
 Build the PyInstaller driver bundle like CI with `docker build --platform linux/arm64 --target driver --output dist .`. All Dockerfile stages share the `debian:bookworm-slim` base, whose glibc must stay compatible with the Remote firmware (glibc 2.38).
 
