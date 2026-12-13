@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.30.7](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.6...v0.30.7) (2026-12-13)
+
+
+### Miscellaneous
+
+* **deps:** bump ruff from 0.17.6 to 0.17.7 in the python-dependencies group across 1 directory ([#261](https://github.com/tinogo/uc-intg-stormaudio/issues/261)) ([deac099](https://github.com/tinogo/uc-intg-stormaudio/commit/deac0992fc4cf443ae4170591d47386e242fc13e))
+
 ## [0.30.6](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.5...v0.30.6) (2026-12-13)
 
 
