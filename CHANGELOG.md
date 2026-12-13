@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.30.5](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.4...v0.30.5) (2026-12-13)
+
+
+### Miscellaneous
+
+* enforce pytest style, branch coverage, and strict pytest settings ([#255](https://github.com/tinogo/uc-intg-stormaudio/issues/255)) ([a86b5ab](https://github.com/tinogo/uc-intg-stormaudio/commit/a86b5ab41d1877754210953ddeca3bb7225d16f6))
+
 ## [0.30.4](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.3...v0.30.4) (2026-12-13)
 
 
