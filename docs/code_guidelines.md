@@ -42,11 +42,13 @@ The "Mutation testing" GitHub workflow runs it for every pull request and push t
 reports the results in the job summary and fails if the mutation score drops below `MUTATION_SCORE_THRESHOLD` in the
 workflow. The score is the share of all mutants that the tests catch, so mutants without tests lower it. When your
 change raises the score, raise the threshold as well. The workflow caches the `mutants/` folder, so mutmut only re-tests
-the mutants affected by a change. A change to the dependencies, `tests/conftest.py` or `tests/helpers.py` starts with
-an empty cache.
+the mutants affected by a change. A change to a non-Python file (such as the dependencies), `tests/conftest.py` or
+`tests/helpers.py` makes mutmut re-test all mutants (`on_dependency_change` and `cache_invalidation_files` in
+`pyproject.toml`).
 
-Locally, mutmut reuses `mutants/` in the same way. Delete the folder to force a full run, for example after changing
-`tests/helpers.py`.
+Locally, mutmut reuses `mutants/` in the same way. It compares non-Python files with the commit of its last full run,
+so an uncommitted change to one re-tests all mutants on every run until you commit it. Delete the folder to force a
+full run.
 
 ### Format Code
 ```shell

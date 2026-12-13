@@ -86,3 +86,7 @@ only_mutate = [
     "uc_intg_stormaudio/sensor.py",
     "uc_intg_stormaudio/simple_commands.py",
 ]
+# Re-test every mutant when a non-Python file or tests/conftest.py changes; without
+# tests, tests/helpers.py is not watched by default.
+on_dependency_change = "rerun"
+cache_invalidation_files = ["tests/helpers.py"]
