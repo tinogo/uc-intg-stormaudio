@@ -126,10 +126,12 @@ The major changes found in each new release are listed in the [changelog](https:
 │   ├── device_attributes.py # Contains the device attributes, i.e. the state of the StormAudio ISP
 │   ├── discover.py          # Network device discovery
 │   ├── helpers.py           # Common used helper files
-│   ├── media_player.py      # Media player entity
-│   ├── remote.py            # Remote entity
-│   ├── select_entity.py     # Select entity
-│   ├── sensor.py            # Sensor entity
+│   ├── entities/            # Unfolded Circle entities
+│   │   ├── media_player.py  # Media player entity
+│   │   ├── number.py        # Number entity
+│   │   ├── remote.py        # Remote entity
+│   │   ├── select_entity.py # Select entity
+│   │   └── sensor.py        # Sensor entity
 │   ├── setup.py             # Setup flow and user configuration
 │   └── stormaudio.py        # The basic TCP-/Telnet-client for communicating with StormAudio devices
 ├── config/                  # Runtime configuration storage

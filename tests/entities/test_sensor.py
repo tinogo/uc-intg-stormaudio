@@ -11,7 +11,7 @@ from ucapi.sensor import States as SensorStates
 from tests.helpers import DeviceUnderTest
 from uc_intg_stormaudio.const import StormAudioStates, UpmixerMode
 from uc_intg_stormaudio.device_attributes import HdmiOutput
-from uc_intg_stormaudio.sensor import SensorType, StormAudioSensor
+from uc_intg_stormaudio.entities.sensor import SensorType, StormAudioSensor
 
 DB_OPTIONS = {Options.CUSTOM_UNIT: "dB", Options.DECIMALS: 1}
 

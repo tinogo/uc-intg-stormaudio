@@ -9,7 +9,7 @@ from ucapi.select import Commands as SelectCommands
 
 from tests.helpers import DeviceUnderTest
 from uc_intg_stormaudio.device_attributes import StormAudioDeviceAttributes
-from uc_intg_stormaudio.select_entity import SelectType, StormAudioSelect
+from uc_intg_stormaudio.entities.select_entity import SelectType, StormAudioSelect
 
 PRESETS = {"Movie": 1, "Music": 2, "Night": 3}
 

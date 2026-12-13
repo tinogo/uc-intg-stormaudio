@@ -11,7 +11,7 @@ from ucapi.number import States as NumberStates
 
 from tests.helpers import DeviceUnderTest
 from uc_intg_stormaudio.const import StormAudioStates, UpmixerMode
-from uc_intg_stormaudio.number import NumberType, StormAudioNumber
+from uc_intg_stormaudio.entities.number import NumberType, StormAudioNumber
 
 # Number type -> (name, device attribute, device setter)
 NUMBER_TYPES = {

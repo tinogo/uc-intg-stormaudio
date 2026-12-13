@@ -11,7 +11,7 @@ from ucapi.media_player import States as MediaPlayerStates
 
 from tests.helpers import SIMPLE_COMMAND_METHODS, DeviceUnderTest
 from uc_intg_stormaudio.const import SimpleCommands, StormAudioStates
-from uc_intg_stormaudio.media_player import StormAudioMediaPlayer
+from uc_intg_stormaudio.entities.media_player import StormAudioMediaPlayer
 
 COMMAND_METHODS = {
     Commands.ON: "power_on",

@@ -11,14 +11,14 @@ from ucapi.remote import States as RemoteStates
 
 from tests.helpers import SIMPLE_COMMAND_METHODS, DeviceUnderTest
 from uc_intg_stormaudio.const import SimpleCommands, StormAudioStates
-from uc_intg_stormaudio.remote import StormAudioRemote
+from uc_intg_stormaudio.entities.remote import StormAudioRemote
 
 
 @pytest.fixture
 def sleep(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
     """Replace the delay between repeated commands."""
     mock = AsyncMock()
-    monkeypatch.setattr("uc_intg_stormaudio.remote.asyncio.sleep", mock)
+    monkeypatch.setattr("uc_intg_stormaudio.entities.remote.asyncio.sleep", mock)
     return mock
 
 

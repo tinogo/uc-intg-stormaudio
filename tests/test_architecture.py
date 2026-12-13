@@ -13,14 +13,24 @@ PACKAGE = "uc_intg_stormaudio"
 FOUNDATION = ("const", "config", "device_attributes", "helpers")
 TRANSPORT = ("stormaudio",)
 DEVICE = ("device",)
-ENTITIES = ("media_player", "number", "remote", "select_entity", "sensor")
+ENTITIES = tuple(
+    f"entities/{name}"
+    for name in (
+        "__init__",
+        "media_player",
+        "number",
+        "remote",
+        "select_entity",
+        "sensor",
+    )
+)
 SETUP = ("setup", "discover")
 COMPOSITION = ("__init__", "__main__", "simple_commands")
 ALL_MODULES = FOUNDATION + TRANSPORT + DEVICE + ENTITIES + SETUP + COMPOSITION
 
 
 def modules(*names: str) -> re.Pattern[str]:
-    """Match the files of the given package modules by their full path."""
+    """Match the files of the given package modules by their path inside the package."""
     alternatives = "|".join(re.escape(name) for name in names)
     return re.compile(rf"(^|/){PACKAGE}/({alternatives})\.py$")
 
@@ -38,7 +48,11 @@ def package_files(*names: str) -> FilesShouldCondition:
 def test_every_module_is_assigned_to_a_layer() -> None:
     # Negative dependency rules pass silently for unmatched files, so make sure
     # every module is covered and every layer name refers to an existing file.
-    on_disk = {path.stem for path in (PROJECT_ROOT / PACKAGE).glob("*.py")}
+    package_root = PROJECT_ROOT / PACKAGE
+    on_disk = {
+        path.relative_to(package_root).with_suffix("").as_posix()
+        for path in package_root.rglob("*.py")
+    }
     assert on_disk == set(ALL_MODULES)
 
 
