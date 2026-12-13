@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.30.4](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.3...v0.30.4) (2026-12-13)
+
+
+### Miscellaneous
+
+* exclude the mutmut copies from the architecture tests ([#253](https://github.com/tinogo/uc-intg-stormaudio/issues/253)) ([cc7a6d1](https://github.com/tinogo/uc-intg-stormaudio/commit/cc7a6d14dd5488d9cec4c14e069730bbdc82c3fb))
+
 ## [0.30.3](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.2...v0.30.3) (2026-12-13)
 
 
