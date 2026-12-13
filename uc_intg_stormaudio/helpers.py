@@ -7,30 +7,20 @@ This module provides some helper functions.
 
 def fix_json(s: str) -> str:
     """Fix malformed JSON from the device by escaping internal quotes."""
-    # Find all indices of "
-    indices = [i for i, char in enumerate(s) if char == '"']
-    if not indices:
-        return s
-
-    # We want to keep only those that are delimiters.
-    to_escape = []
-    for i in indices:
-        is_start = (
-            (i == 1)
-            or (i > 1 and s[i - 1] == " " and s[i - 2] == ",")
-            or (i > 0 and s[i - 1] == ",")
-        )
-        is_end = (
-            (i == len(s) - 2)
-            or (i < len(s) - 2 and s[i + 1] == "," and s[i + 2] == " ")
-            or (i < len(s) - 1 and s[i + 1] == ",")
-        )
-
-        if not (is_start or is_end):
-            to_escape.append(i)
-
-    # Reconstruct
-    result = list(s)
-    for i in reversed(to_escape):
-        result.insert(i, "\\")
+    result = []
+    for i, char in enumerate(s):
+        if char == '"' and not _is_delimiter(s, i):
+            result.append("\\")
+        result.append(char)
     return "".join(result)
+
+
+def _is_delimiter(s: str, i: int) -> bool:
+    """
+    Return whether the quote at index i starts or ends a string value.
+
+    A string starts right after "[", "," or ", " and ends right before "]" or ",".
+    """
+    is_start = i == 1 or s[:i].endswith((",", ", "))
+    is_end = i == len(s) - 2 or s.startswith(",", i + 1)
+    return is_start or is_end
