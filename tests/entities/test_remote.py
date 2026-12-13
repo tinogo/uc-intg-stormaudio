@@ -136,6 +136,7 @@ def test_send_command_with_the_shortest_delay_waits(
     params = {"command": "MUTE_TOGGLE", "delay": 1}
 
     assert send_command(isp, Commands.SEND_CMD, params) == StatusCodes.OK
+    assert device_calls.mock_calls == [call.mute_toggle()]
     sleep.assert_awaited_once_with(0.001)
 
 

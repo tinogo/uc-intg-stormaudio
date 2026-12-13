@@ -31,13 +31,13 @@ async def _run() -> None:
         entity_classes=[
             StormAudioMediaPlayer,
             StormAudioRemote,
-            lambda device_config, dev: [
+            lambda _device_config, dev: [
                 StormAudioSelect(dev, select_type) for select_type in SelectType
             ],
-            lambda device_config, dev: [
+            lambda _device_config, dev: [
                 StormAudioSensor(dev, sensor_type) for sensor_type in SensorType
             ],
-            lambda device_config, dev: [
+            lambda _device_config, dev: [
                 StormAudioNumber(dev, number_type) for number_type in NumberType
             ],
         ],

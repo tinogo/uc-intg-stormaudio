@@ -8,7 +8,7 @@ forms for manual device entry and validation of device connections.
 """
 
 import logging
-from typing import Any
+from typing import Any, override
 
 from ucapi import IntegrationSetupError, RequestUserInput, SetupError
 from ucapi_framework import BaseSetupFlow, DiscoveredDevice
@@ -66,6 +66,7 @@ class StormAudioSetupFlow(BaseSetupFlow[StormAudioConfig]):
             return await self.discovery.discover()
         return []
 
+    @override
     async def prepare_input_from_discovery(
         self, discovered: DiscoveredDevice, additional_input: dict[str, Any]
     ) -> dict[str, Any]:
