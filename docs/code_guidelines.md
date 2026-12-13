@@ -40,9 +40,9 @@ uv run mutmut browse   # inspect them interactively
 ```
 
 The "Mutation testing" GitHub workflow runs it for every pull request and push to `main`, and on demand. It
-reports the results in the job summary and fails if the mutation score drops below `MUTATION_SCORE_THRESHOLD` in the
-workflow. The score is the share of all mutants that the tests catch, so mutants without tests lower it. When your
-change raises the score, raise the threshold as well. The workflow caches the `mutants/` folder, so mutmut only re-tests
+reports the results in the job summary and fails if any mutant survives or has no tests; timeouts count as caught. If a
+mutant can't be caught because it behaves exactly like the original code, simplify the code or exclude it with a
+`# pragma: no mutate` comment. The workflow caches the `mutants/` folder, so mutmut only re-tests
 the mutants affected by a change. A change to a non-Python file (such as the dependencies), `tests/conftest.py` or
 `tests/helpers.py` makes mutmut re-test all mutants (`on_dependency_change` and `cache_invalidation_files` in
 `pyproject.toml`).
