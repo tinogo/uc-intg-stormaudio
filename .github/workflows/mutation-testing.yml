@@ -27,14 +27,14 @@ jobs:
         run: uv sync --locked
 
       # mutmut only re-tests mutants whose function or tests changed since the cached
-      # run. It cannot track the shared test helpers, the dependencies or the Python
-      # version, so a change to any of them starts with an empty cache.
+      # run. It re-tests all mutants itself when a dependency or config file changes
+      # (on_dependency_change in pyproject.toml), so the key only needs the commit.
       - name: Restore the mutmut cache
         uses: actions/cache/restore@v6.1.0
         with:
           path: mutants
-          key: mutmut-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.python-version', 'pyproject.toml', 'uv.lock', 'tests/conftest.py', 'tests/helpers.py') }}-${{ github.sha }}
-          restore-keys: mutmut-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.python-version', 'pyproject.toml', 'uv.lock', 'tests/conftest.py', 'tests/helpers.py') }}-
+          key: mutmut-${{ github.sha }}
+          restore-keys: mutmut-
 
       - name: Run mutmut
         run: uv run mutmut run
@@ -43,7 +43,7 @@ jobs:
         uses: actions/cache/save@v6.1.0
         with:
           path: mutants
-          key: mutmut-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.python-version', 'pyproject.toml', 'uv.lock', 'tests/conftest.py', 'tests/helpers.py') }}-${{ github.sha }}
+          key: mutmut-${{ github.sha }}
 
       - name: Report results
         if: always()
