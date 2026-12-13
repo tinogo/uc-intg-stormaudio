@@ -3,10 +3,12 @@
 import asyncio
 from collections.abc import Callable, Coroutine
 from typing import Any, cast
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from tests.helpers import DeviceUnderTest
+from uc_intg_stormaudio.const import StormAudioStates
 from uc_intg_stormaudio.device import StormAudioDevice
 
 type DeviceCommand = Callable[[StormAudioDevice], Coroutine[Any, Any, None]]
@@ -15,13 +17,18 @@ type DeviceCommand = Callable[[StormAudioDevice], Coroutine[Any, Any, None]]
 FAST_RESPONSE_TIMEOUT = 1.0
 
 
-def simulated_answer(command: str) -> str:
+POWER_COMMANDS = {"ssp.power.on": 2, "ssp.power.off": 0}
+POWERED_ON = 2
+POWERED_OFF = 0
+
+
+def simulated_answer(command: str, proc_state: int) -> str:
     """Return the answer of a StormAudio device to the given command."""
     if command == "ssp.procstate":
-        return "ssp.procstate.[2]"
+        return f"ssp.procstate.[{proc_state}]"
 
     prefix, _, action = command.rpartition(".")
-    if action in {"up", "down"}:
+    if action in {"up", "down"} and prefix != "ssp.nav":
         return f"{prefix}.[1]"
 
     # Commands that set a value are answered with the new value.
@@ -38,16 +45,25 @@ class SimulatedConnection:
     caller continues.
     """
 
-    def __init__(self, answer_delay: float | None = None) -> None:
+    def __init__(
+        self, answer_delay: float | None = None, proc_state: int = POWERED_OFF
+    ) -> None:
         self.reader = asyncio.StreamReader()
         self.sent_commands: list[str] = []
         self.answered = False
+        self.proc_state = proc_state
         self._answer_delay = answer_delay
 
     def write(self, data: bytes) -> None:
         for command in data.decode().splitlines():
             self.sent_commands.append(command)
-            answer = simulated_answer(command)
+            if command in POWER_COMMANDS:
+                self.proc_state = POWER_COMMANDS[command]
+            elif command == "ssp.power.toggle":
+                self.proc_state = (
+                    POWERED_OFF if self.proc_state == POWERED_ON else POWERED_ON
+                )
+            answer = simulated_answer(command, self.proc_state)
             if self._answer_delay is None:
                 self._answer(answer)
             else:
@@ -64,10 +80,13 @@ class SimulatedConnection:
 
 
 def run_command(
-    isp: DeviceUnderTest, send_command: DeviceCommand, answer_delay: float | None = None
+    isp: DeviceUnderTest,
+    send_command: DeviceCommand,
+    answer_delay: float | None = None,
+    proc_state: int = POWERED_OFF,
 ) -> SimulatedConnection:
     async def scenario() -> SimulatedConnection:
-        connection = SimulatedConnection(answer_delay)
+        connection = SimulatedConnection(answer_delay, proc_state)
         writer = cast(asyncio.StreamWriter, connection)
         isp.device._connection = (connection.reader, writer)
         read_loop = asyncio.create_task(isp.device.maintain_connection())
@@ -93,7 +112,7 @@ def test_command_returns_as_soon_as_the_device_answers(
     run_command(isp, send_command)
 
 
-def call(method_name: str, *args: int) -> DeviceCommand:
+def call(method_name: str, *args: int | str) -> DeviceCommand:
     return lambda device: getattr(device, method_name)(*args)
 
 
@@ -138,3 +157,201 @@ def test_value_command_is_sent_and_waits_for_the_new_value(
 
     assert connection.sent_commands == [expected_command]
     assert connection.answered, "the command returned before the device answered"
+
+
+ISP_SOURCES = {"Apple TV": 3}
+ISP_PRESETS = {"Movie": 7}
+
+WAITING_COMMAND_CASES = [
+    ("power_on", (), ["ssp.power.on", "ssp.procstate"]),
+    ("power_off", (), ["ssp.power.off", "ssp.procstate"]),
+    ("mute_on", (), ["ssp.mute.on"]),
+    ("mute_off", (), ["ssp.mute.off"]),
+    ("select_source", ("Apple TV",), ["ssp.input.[3]"]),
+    ("preset_x", ("Movie",), ["ssp.preset.[7]"]),
+    ("cursor_up", (), ["ssp.nav.up"]),
+    ("cursor_down", (), ["ssp.nav.down"]),
+    ("cursor_left", (), ["ssp.nav.left"]),
+    ("cursor_right", (), ["ssp.nav.right"]),
+    ("cursor_enter", (), ["ssp.nav.ok"]),
+    ("back", (), ["ssp.nav.back"]),
+    ("loudness_off", (), ["ssp.loudness.[0]"]),
+    ("loudness_low", (), ["ssp.loudness.[1]"]),
+    ("loudness_medium", (), ["ssp.loudness.[2]"]),
+    ("loudness_full", (), ["ssp.loudness.[3]"]),
+    ("dolby_mode_off", (), ["ssp.dolbymode.[0]"]),
+    ("dolby_mode_movie", (), ["ssp.dolbymode.[1]"]),
+    ("dolby_mode_music", (), ["ssp.dolbymode.[2]"]),
+    ("dolby_mode_night", (), ["ssp.dolbymode.[3]"]),
+    ("dolby_center_spread_on", (), ["ssp.cspread.on"]),
+    ("dolby_center_spread_off", (), ["ssp.cspread.off"]),
+    ("dolby_virtualizer_on", (), ["ssp.dolbyvirtualizer.on"]),
+    ("dolby_virtualizer_off", (), ["ssp.dolbyvirtualizer.off"]),
+]
+
+
+@pytest.mark.parametrize(
+    ("method_name", "args", "expected_commands"),
+    WAITING_COMMAND_CASES,
+    ids=[f"{name}{list(args) or ''}" for name, args, _ in WAITING_COMMAND_CASES],
+)
+def test_command_is_sent_and_waits_for_the_answer(
+    isp: DeviceUnderTest,
+    method_name: str,
+    args: tuple[str, ...],
+    expected_commands: list[str],
+) -> None:
+    isp.attributes.sources = ISP_SOURCES
+    isp.attributes.presets = ISP_PRESETS
+
+    connection = run_command(isp, call(method_name, *args), answer_delay=0.05)
+
+    assert connection.sent_commands == expected_commands
+    assert connection.answered, "the command returned before the device answered"
+
+
+@pytest.mark.parametrize(
+    ("device_state", "proc_state", "expected_proc_state"),
+    [
+        (StormAudioStates.ON, POWERED_ON, POWERED_OFF),
+        (StormAudioStates.OFF, POWERED_OFF, POWERED_ON),
+        (StormAudioStates.UNKNOWN, POWERED_OFF, POWERED_ON),
+    ],
+)
+def test_power_toggle_waits_for_the_opposite_power_state(
+    isp: DeviceUnderTest,
+    device_state: StormAudioStates,
+    proc_state: int,
+    expected_proc_state: int,
+) -> None:
+    isp.attributes.state = device_state
+
+    connection = run_command(
+        isp, StormAudioDevice.power_toggle, answer_delay=0.05, proc_state=proc_state
+    )
+
+    assert connection.sent_commands == ["ssp.power.toggle", "ssp.procstate"]
+    assert connection.proc_state == expected_proc_state
+    assert connection.answered, "the command returned before the device answered"
+
+
+FIRE_AND_FORGET_CASES = [
+    ("mute_toggle", (), "ssp.mute.toggle"),
+    ("preset_next", (), "ssp.preset.next"),
+    ("preset_prev", (), "ssp.preset.prev"),
+    ("select_sound_mode", ("Auro-Matic",), "ssp.surroundmode.[4]"),
+    ("storm_xt_on", (), "ssp.stormxt.on"),
+    ("storm_xt_off", (), "ssp.stormxt.off"),
+    ("storm_xt_toggle", (), "ssp.stormxt.toggle"),
+    ("auro_preset_small", (), "ssp.auropreset.[0]"),
+    ("auro_preset_medium", (), "ssp.auropreset.[1]"),
+    ("auro_preset_large", (), "ssp.auropreset.[2]"),
+    ("auro_preset_speech", (), "ssp.auropreset.[3]"),
+    ("auro_preset_x", ("Large",), "ssp.auropreset.[2]"),
+    ("auro_strength_x", (0,), "ssp.aurostrength.[0]"),
+    ("auro_strength_x", (15,), "ssp.aurostrength.[15]"),
+    ("dolby_center_spread_toggle", (), "ssp.cspread.toggle"),
+    ("dolby_virtualizer_toggle", (), "ssp.dolbyvirtualizer.toggle"),
+    ("custom_command", ("ssp.input.list",), "ssp.input.list"),
+]
+
+
+@pytest.mark.parametrize(
+    ("method_name", "args", "expected_command"),
+    FIRE_AND_FORGET_CASES,
+    ids=[f"{name}{list(args) or ''}" for name, args, _ in FIRE_AND_FORGET_CASES],
+)
+def test_command_is_sent(
+    isp: DeviceUnderTest,
+    method_name: str,
+    args: tuple[int | str, ...],
+    expected_command: str,
+) -> None:
+    connection = run_command(isp, call(method_name, *args))
+
+    assert connection.sent_commands == [expected_command]
+
+
+UNKNOWN_VALUE_CASES = [
+    ("select_source", ("Unknown",)),
+    ("preset_x", ("Unknown",)),
+    ("select_sound_mode", ("Unknown",)),
+    ("auro_preset_x", ("Unknown",)),
+    ("auro_strength_x", (-1,)),
+    ("auro_strength_x", (16,)),
+]
+
+
+@pytest.mark.parametrize(
+    ("method_name", "args"),
+    UNKNOWN_VALUE_CASES,
+    ids=[f"{name}{list(args)}" for name, args in UNKNOWN_VALUE_CASES],
+)
+def test_command_with_an_unknown_value_sends_nothing(
+    isp: DeviceUnderTest, method_name: str, args: tuple[int | str, ...]
+) -> None:
+    isp.attributes.sources = ISP_SOURCES
+    isp.attributes.presets = ISP_PRESETS
+
+    connection = run_command(isp, call(method_name, *args))
+
+    assert connection.sent_commands == []
+
+
+@pytest.mark.parametrize(
+    "send_command",
+    [StormAudioDevice.mute_toggle, StormAudioDevice.mute_on],
+    ids=["without waiting", "with waiting"],
+)
+def test_command_is_not_sent_without_a_connection(
+    isp: DeviceUnderTest,
+    monkeypatch: pytest.MonkeyPatch,
+    send_command: DeviceCommand,
+) -> None:
+    send_command_mock = AsyncMock()
+    send_and_wait_mock = AsyncMock()
+    monkeypatch.setattr(isp.device._client, "send_command", send_command_mock)
+    monkeypatch.setattr(
+        isp.device._client, "send_commands_and_wait", send_and_wait_mock
+    )
+
+    isp.loop.run_until_complete(send_command(isp.device))
+
+    send_command_mock.assert_not_awaited()
+    send_and_wait_mock.assert_not_awaited()
+
+
+def test_close_connection_closes_the_open_connection(
+    isp: DeviceUnderTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    close = AsyncMock()
+    monkeypatch.setattr(isp.device._client, "close", close)
+    connection = (MagicMock(), MagicMock())
+    isp.device._connection = connection
+
+    isp.loop.run_until_complete(isp.device.close_connection())
+
+    close.assert_awaited_once_with(connection)
+
+
+def test_close_connection_ignores_a_connection_reset(
+    isp: DeviceUnderTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    close = AsyncMock(side_effect=ConnectionResetError)
+    monkeypatch.setattr(isp.device._client, "close", close)
+    isp.device._connection = (MagicMock(), MagicMock())
+
+    isp.loop.run_until_complete(isp.device.close_connection())
+
+    close.assert_awaited_once()
+
+
+def test_close_connection_without_a_connection_does_nothing(
+    isp: DeviceUnderTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    close = AsyncMock()
+    monkeypatch.setattr(isp.device._client, "close", close)
+
+    isp.loop.run_until_complete(isp.device.close_connection())
+
+    close.assert_not_awaited()
