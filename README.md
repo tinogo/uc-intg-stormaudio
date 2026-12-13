@@ -62,6 +62,7 @@ Additionally, you can send the following custom commands for the `send_cmd` and 
 ### Number entity
 
 This integration provides the following Number-Entities:
+- Auro-Matic strength (only available while the Auro-Matic upmixer is active)
 - Tone controls (Bass, Treble, Brightness, Center enhancement, Surround enhancement, LFE enhancement)
 
 ### Select entity

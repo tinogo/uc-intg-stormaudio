@@ -24,6 +24,7 @@ from uc_intg_stormaudio.const import (
     StormAudioStates,
 )
 from uc_intg_stormaudio.device import StormAudioDevice
+from uc_intg_stormaudio.device_attributes import StormAudioDeviceAttributes
 
 _LOG = logging.getLogger(__name__)
 
@@ -37,10 +38,19 @@ _TONE_CONTROL_NUMBER_OPTIONS = {
     Options.READABLE: True,
 }
 
+_AURO_STRENGTH_NUMBER_OPTIONS = {
+    Options.MIN: min(StormAudioDeviceAttributes.auro_strength_list),
+    Options.MAX: max(StormAudioDeviceAttributes.auro_strength_list),
+    Options.STEP: 1,
+    Options.DECIMALS: 0,
+    Options.READABLE: True,
+}
+
 
 class NumberType(StrEnum):
     """Defines the supported number types for StormAudio devices."""
 
+    AURO_STRENGTH = "auro_strength"
     BASS = "bass"
     BRIGHTNESS = "brightness"
     CENTER_ENHANCE = "center_enhance"
@@ -66,6 +76,7 @@ class NumberEntityConfig:
     value_getter: Callable[[StormAudioDevice], float | None]
     setter: Callable[[StormAudioDevice, float], Awaitable[None]]
     options: dict[str, Any]
+    is_available: Callable[[StormAudioDevice], bool] | None = None
 
 
 @dataclass(frozen=True)
@@ -79,6 +90,14 @@ class ResolvedNumberConfig:
 
 
 NUMBER_ENTITY_CONFIG: dict[NumberType, NumberEntityConfig] = {
+    NumberType.AURO_STRENGTH: NumberEntityConfig(
+        name="Auro-Matic Strength",
+        device_class=DeviceClasses.AUDIO_LEVEL,
+        value_getter=lambda device: device.device_attributes.auro_strength,
+        setter=lambda device, value: device.auro_strength_x(int(value)),
+        options=_AURO_STRENGTH_NUMBER_OPTIONS,
+        is_available=lambda device: device.device_attributes.is_auro_upmixer_active,
+    ),
     NumberType.BASS: NumberEntityConfig(
         name="Bass",
         device_class=DeviceClasses.AUDIO_LEVEL,
@@ -214,6 +233,11 @@ class StormAudioNumber(Number, Entity):
         options = self._entity_config.options
         return max(options[Options.MIN], min(options[Options.MAX], value))
 
+    def _is_available(self) -> bool:
+        if self._entity_config.is_available is None:
+            return True
+        return self._entity_config.is_available(self._device)
+
     def map_entity_states(self, device_state: StormAudioStates) -> NumberStates:
         """Convert a device-specific state to a UC API entity state."""
         return NUMBER_STATE_MAPPING[device_state]
@@ -221,6 +245,8 @@ class StormAudioNumber(Number, Entity):
     async def sync_state(self) -> None:
         """Update the number attributes."""
         state = NUMBER_STATE_MAPPING[self._device.state]
+        if state == NumberStates.ON and not self._is_available():
+            state = NumberStates.UNAVAILABLE
         value = (
             self._entity_config.value_getter(self._device)
             if state == NumberStates.ON

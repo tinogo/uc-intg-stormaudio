@@ -10,11 +10,16 @@ from ucapi.number import Commands, DeviceClasses, Features, Options
 from ucapi.number import States as NumberStates
 
 from tests.helpers import DeviceUnderTest
-from uc_intg_stormaudio.const import StormAudioStates
+from uc_intg_stormaudio.const import StormAudioStates, UpmixerMode
 from uc_intg_stormaudio.number import NumberType, StormAudioNumber
 
 # Number type -> (name, device attribute, device setter)
 NUMBER_TYPES = {
+    NumberType.AURO_STRENGTH: (
+        "Auro-Matic Strength",
+        "auro_strength",
+        "auro_strength_x",
+    ),
     NumberType.BASS: ("Bass", "bass", "bass_x"),
     NumberType.BRIGHTNESS: ("Brightness", "brightness", "brightness_x"),
     NumberType.CENTER_ENHANCE: (
@@ -56,9 +61,10 @@ def test_number_is_set_up_from_the_type(
     assert number.name == {"en": f"ISP Number: {NUMBER_TYPES[number_type][0]}"}
     assert number.features == [Features.VALUE]
     assert number.device_class == DeviceClasses.AUDIO_LEVEL
+    is_auro_strength = number_type == NumberType.AURO_STRENGTH
     assert number.options == {
-        Options.MIN: -6,
-        Options.MAX: 6,
+        Options.MIN: 0 if is_auro_strength else -6,
+        Options.MAX: 15 if is_auro_strength else 6,
         Options.STEP: 1,
         Options.DECIMALS: 0,
         Options.READABLE: True,
@@ -160,6 +166,61 @@ def test_sync_state_updates_the_state_and_value(
     isp.loop.run_until_complete(number.sync_state())
 
     assert number.map_entity_states(device_state) == expected_state
+    update.assert_called_once_with(
+        {NumberAttr.STATE: expected_state, NumberAttr.VALUE: expected_value}
+    )
+
+
+@pytest.mark.parametrize(
+    ("current", "cmd_id", "params", "expected_value"),
+    [
+        (7, Commands.SET_VALUE, {"value": 16}, 15),
+        (7, Commands.SET_VALUE, {"value": -1}, 0),
+        (15, Commands.INCREMENT, None, 15),
+        (0, Commands.DECREMENT, None, 0),
+        (None, Commands.INCREMENT, None, 1),
+    ],
+)
+def test_auro_strength_stays_in_its_range(
+    isp: DeviceUnderTest,
+    device_calls: MagicMock,
+    current: int | None,
+    cmd_id: str,
+    params: dict[str, Any] | None,
+    expected_value: int,
+) -> None:
+    isp.attributes.auro_strength = current
+
+    status = send_command(isp, cmd_id, params, NumberType.AURO_STRENGTH)
+
+    assert status == StatusCodes.OK
+    assert device_calls.mock_calls == [call.auro_strength_x(expected_value)]
+
+
+@pytest.mark.parametrize(
+    ("upmixer_mode", "expected_state", "expected_value"),
+    [
+        (UpmixerMode.AURO_MATIC, NumberStates.ON, 7),
+        (UpmixerMode.DOLBY_SURROUND, NumberStates.UNAVAILABLE, None),
+        (None, NumberStates.UNAVAILABLE, None),
+    ],
+)
+def test_auro_strength_is_only_available_with_the_auro_matic_upmixer(
+    isp: DeviceUnderTest,
+    monkeypatch: pytest.MonkeyPatch,
+    upmixer_mode: UpmixerMode | None,
+    expected_state: NumberStates,
+    expected_value: int | None,
+) -> None:
+    number = StormAudioNumber(isp.device, NumberType.AURO_STRENGTH)
+    update = MagicMock()
+    monkeypatch.setattr(number, "update", update)
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.actual_upmixer_mode_id = upmixer_mode
+    isp.attributes.auro_strength = 7
+
+    isp.loop.run_until_complete(number.sync_state())
+
     update.assert_called_once_with(
         {NumberAttr.STATE: expected_state, NumberAttr.VALUE: expected_value}
     )
