@@ -45,7 +45,7 @@ mutant can't be caught because it behaves exactly like the original code, simpli
 `# pragma: no mutate` comment. The workflow caches the `mutants/` folder, so mutmut only re-tests
 the mutants affected by a change. A change to a non-Python file (such as the dependencies), `tests/conftest.py` or
 `tests/helpers.py` makes mutmut re-test all mutants (`on_dependency_change` and `cache_invalidation_files` in
-`pyproject.toml`).
+`pyproject.toml`). `.archignore` keeps the mutated copies in `mutants/` out of the architecture tests.
 
 Locally, mutmut reuses `mutants/` in the same way. It compares non-Python files with the commit of its last full run,
 so an uncommitted change to one re-tests all mutants on every run until you commit it. Delete the folder to force a
