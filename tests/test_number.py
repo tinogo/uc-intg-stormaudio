@@ -56,12 +56,14 @@ def test_number_is_set_up_from_the_type(
     isp: DeviceUnderTest, number_type: NumberType
 ) -> None:
     number = StormAudioNumber(isp.device, number_type)
+    is_auro_strength = number_type == NumberType.AURO_STRENGTH
 
     assert number.id == f"number.isp.{number_type}"
     assert number.name == {"en": f"ISP Number: {NUMBER_TYPES[number_type][0]}"}
     assert number.features == [Features.VALUE]
-    assert number.device_class == DeviceClasses.AUDIO_LEVEL
-    is_auro_strength = number_type == NumberType.AURO_STRENGTH
+    assert number.device_class == (
+        None if is_auro_strength else DeviceClasses.AUDIO_LEVEL
+    )
     assert number.options == {
         Options.MIN: 0 if is_auro_strength else -6,
         Options.MAX: 15 if is_auro_strength else 6,

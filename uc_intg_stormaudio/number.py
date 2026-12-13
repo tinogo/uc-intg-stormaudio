@@ -72,10 +72,10 @@ class NumberEntityConfig:
     """Defines all behavior required to build and handle a number entity."""
 
     name: str
-    device_class: DeviceClasses
     value_getter: Callable[[StormAudioDevice], float | None]
     setter: Callable[[StormAudioDevice, float], Awaitable[None]]
     options: dict[str, Any]
+    device_class: DeviceClasses | None = None
     is_available: Callable[[StormAudioDevice], bool] | None = None
 
 
@@ -92,7 +92,6 @@ class ResolvedNumberConfig:
 NUMBER_ENTITY_CONFIG: dict[NumberType, NumberEntityConfig] = {
     NumberType.AURO_STRENGTH: NumberEntityConfig(
         name="Auro-Matic Strength",
-        device_class=DeviceClasses.AUDIO_LEVEL,
         value_getter=lambda device: device.device_attributes.auro_strength,
         setter=lambda device, value: device.auro_strength_x(int(value)),
         options=_AURO_STRENGTH_NUMBER_OPTIONS,
