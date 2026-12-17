@@ -4,7 +4,7 @@ FROM debian:bookworm-slim AS base
 
 # Separate stage so Dependabot can bump the uv image tag; Docker Hub provides the
 # publication dates Dependabot needs for its cooldown
-FROM astral/uv:0.13.15 AS uv
+FROM astral/uv:0.13.16 AS uv
 
 FROM base AS python
 COPY --from=uv /uv /bin/
