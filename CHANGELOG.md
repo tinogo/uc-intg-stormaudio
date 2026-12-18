@@ -11,6 +11,16 @@ _Changes in the next release_
 
 ---
 
+## [0.30.8](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.7...v0.30.8) (2026-12-18)
+
+
+### Miscellaneous
+
+* **deps:** Bump the "uv-version" group with 2 updates across multiple ecosystems ([#265](https://github.com/tinogo/uc-intg-stormaudio/issues/265)) ([2010337](https://github.com/tinogo/uc-intg-stormaudio/commit/201033789f67a12f6007ac9476fae27b265d2206))
+* **deps:** Bump the "uv-version" group with 2 updates across multiple ecosystems ([#266](https://github.com/tinogo/uc-intg-stormaudio/issues/266)) ([287222a](https://github.com/tinogo/uc-intg-stormaudio/commit/287222a5f7e6169bd9919ca9d07835d9784186b9))
+* **deps:** Bump the "uv-version" group with 2 updates across multiple ecosystems ([#267](https://github.com/tinogo/uc-intg-stormaudio/issues/267)) ([41360d5](https://github.com/tinogo/uc-intg-stormaudio/commit/41360d5dd5313f69168356269da689ddf5fd3f28))
+* **deps:** bump ty from 1.3.0 to 1.4.0 in the python-dependencies group ([#263](https://github.com/tinogo/uc-intg-stormaudio/issues/263)) ([8598c00](https://github.com/tinogo/uc-intg-stormaudio/commit/8598c0062c3d3612efa9e4601dc368c130a1a790))
+
 ## [0.30.7](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.6...v0.30.7) (2026-12-13)
 
 
