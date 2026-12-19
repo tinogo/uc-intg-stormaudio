@@ -11,6 +11,14 @@ _Changes in the next release_
 
 ---
 
+## [0.32.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.31.0...v0.32.0) (2026-12-19)
+
+
+### Features
+
+* add a select entity for the loudness setting ([#271](https://github.com/tinogo/uc-intg-stormaudio/issues/271)) ([c6da5ee](https://github.com/tinogo/uc-intg-stormaudio/commit/c6da5ee58a6ae1e0cf7b1a65b2d0be3b26f44a76))
+* add a switch entity for StormXT ([#269](https://github.com/tinogo/uc-intg-stormaudio/issues/269)) ([106841a](https://github.com/tinogo/uc-intg-stormaudio/commit/106841a9b76dbf0e706cc5df6825ce3ae836f926))
+
 ## [0.31.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.30.7...v0.31.0) (2026-12-19)
 
 
