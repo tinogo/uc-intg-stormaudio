@@ -19,6 +19,7 @@ PRESETS = {"Movie": 1, "Music": 2, "Night": 3}
 SELECT_NAMES = {
     SelectType.AURO_PRESET: "Auro-Matic Preset",
     SelectType.AURO_STRENGTH: "Auro-Matic Strength",
+    SelectType.DOLBY_MODE: "Dolby mode",
     SelectType.LOUDNESS: "Loudness",
     SelectType.PRESET: "Preset",
     SelectType.SOUND_MODE: "Sound mode",
@@ -106,19 +107,34 @@ def test_sound_mode_reports_the_actual_sound_mode(isp: DeviceUnderTest) -> None:
     }
 
 
+LOUDNESS_OPTIONS = ["Off", "Low", "Medium", "Full"]
+DOLBY_MODE_OPTIONS = ["Off", "Movie", "Music", "Night"]
+
+
 @pytest.mark.parametrize(
-    ("loudness_mode_id", "expected_option"), [(2, "Medium"), (None, None)]
+    ("select_type", "attribute", "mode_id", "expected_option", "expected_options"),
+    [
+        (SelectType.LOUDNESS, "loudness_mode_id", 2, "Medium", LOUDNESS_OPTIONS),
+        (SelectType.LOUDNESS, "loudness_mode_id", None, None, LOUDNESS_OPTIONS),
+        (SelectType.DOLBY_MODE, "dolby_mode_id", 3, "Night", DOLBY_MODE_OPTIONS),
+        (SelectType.DOLBY_MODE, "dolby_mode_id", None, None, DOLBY_MODE_OPTIONS),
+    ],
 )
-def test_loudness_reports_the_current_setting(
-    isp: DeviceUnderTest, loudness_mode_id: int | None, expected_option: str | None
+def test_mode_select_reports_the_current_mode(
+    isp: DeviceUnderTest,
+    select_type: SelectType,
+    attribute: str,
+    mode_id: int | None,
+    expected_option: str | None,
+    expected_options: list[str],
 ) -> None:
     isp.attributes.state = StormAudioStates.ON
-    isp.attributes.loudness_mode_id = loudness_mode_id
+    setattr(isp.attributes, attribute, mode_id)
 
-    assert get_attributes(isp, SelectType.LOUDNESS) == {
+    assert get_attributes(isp, select_type) == {
         SelectAttr.STATE: SelectStates.ON,
         SelectAttr.CURRENT_OPTION: expected_option,
-        SelectAttr.OPTIONS: ["Off", "Low", "Medium", "Full"],
+        SelectAttr.OPTIONS: expected_options,
     }
 
 
@@ -231,6 +247,36 @@ def test_loudness_navigation(
     isp.attributes.loudness_mode_id = current
 
     status = send_command(isp, SelectType.LOUDNESS, cmd_id, params)
+
+    assert status == StatusCodes.OK
+    assert device_calls.mock_calls == expected_calls
+
+
+@pytest.mark.parametrize(
+    ("current", "cmd_id", "params", "expected_calls"),
+    [
+        (
+            0,
+            SelectCommands.SELECT_OPTION,
+            {"option": "Night"},
+            [call.dolby_mode_x("Night")],
+        ),
+        (1, SelectCommands.SELECT_NEXT, None, [call.dolby_mode_x("Music")]),
+        (3, SelectCommands.SELECT_NEXT, {"cycle": True}, [call.dolby_mode_x("Off")]),
+        (1, SelectCommands.SELECT_PREVIOUS, None, [call.dolby_mode_x("Off")]),
+    ],
+)
+def test_dolby_mode_navigation(
+    isp: DeviceUnderTest,
+    device_calls: MagicMock,
+    current: int,
+    cmd_id: str,
+    params: dict[str, Any] | None,
+    expected_calls: list[Any],
+) -> None:
+    isp.attributes.dolby_mode_id = current
+
+    status = send_command(isp, SelectType.DOLBY_MODE, cmd_id, params)
 
     assert status == StatusCodes.OK
     assert device_calls.mock_calls == expected_calls

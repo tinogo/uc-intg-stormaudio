@@ -110,6 +110,11 @@ class StormAudioDeviceAttributes:
         return self.dolby_modes.get(self.dolby_mode_id)
 
     @property
+    def dolby_mode_list(self) -> list[str]:
+        """Returns a list of the Dolby modes."""
+        return list(self.dolby_modes.values())
+
+    @property
     def loudness(self) -> str | None:
         """Returns the current loudness setting."""
         return self.loudness_modes.get(self.loudness_mode_id)

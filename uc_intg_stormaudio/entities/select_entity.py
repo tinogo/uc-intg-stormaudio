@@ -32,6 +32,7 @@ class SelectType(StrEnum):
 
     AURO_PRESET = "auro_preset"
     AURO_STRENGTH = "auro_strength"
+    DOLBY_MODE = "dolby_mode"
     LOUDNESS = "loudness"
     PRESET = "preset"
     SOUND_MODE = "sound_mode"
@@ -122,6 +123,14 @@ SELECT_ENTITY_CONFIG: dict[SelectType, SelectEntityConfig] = {
         setter=lambda device, option: device.auro_strength_x(option),
         option_parser=_parse_int_option,
         is_available=lambda device: device.device_attributes.is_auro_upmixer_active,
+    ),
+    SelectType.DOLBY_MODE: SelectEntityConfig(
+        name="Dolby mode",
+        options_getter=lambda device: device.device_attributes.dolby_mode_list,
+        current_navigation_getter=lambda device: device.device_attributes.dolby_mode,
+        current_display_getter=lambda device: device.device_attributes.dolby_mode,
+        setter=lambda device, option: device.dolby_mode_x(option),
+        option_parser=_parse_string_option,
     ),
     SelectType.LOUDNESS: SelectEntityConfig(
         name="Loudness",
