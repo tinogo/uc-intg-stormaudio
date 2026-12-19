@@ -29,6 +29,7 @@ class SwitchType(StrEnum):
 
     DOLBY_CENTER_SPREAD = "dolby_center_spread"
     DOLBY_VIRTUALIZER = "dolby_virtualizer"
+    STORM_XT = "storm_xt"
 
 
 SWITCH_STATE_MAPPING = {
@@ -75,6 +76,13 @@ SWITCH_ENTITY_CONFIG: dict[SwitchType, SwitchEntityConfig] = {
         on_command=lambda device: device.dolby_virtualizer_on(),
         off_command=lambda device: device.dolby_virtualizer_off(),
         toggle_command=lambda device: device.dolby_virtualizer_toggle(),
+    ),
+    SwitchType.STORM_XT: SwitchEntityConfig(
+        name="StormXT",
+        value_getter=lambda device: device.device_attributes.storm_xt_active,
+        on_command=lambda device: device.storm_xt_on(),
+        off_command=lambda device: device.storm_xt_off(),
+        toggle_command=lambda device: device.storm_xt_toggle(),
     ),
 }
 

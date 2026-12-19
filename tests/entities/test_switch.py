@@ -25,6 +25,7 @@ SWITCH_TYPES = {
         "dolby_virtualizer",
         "dolby_virtualizer",
     ),
+    SwitchType.STORM_XT: ("StormXT", "storm_xt_active", "storm_xt"),
 }
 
 
