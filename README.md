@@ -22,6 +22,7 @@ The integration is based on the amazing work of JackJPowell's [ucapi-framework](
 - [Numbers](#number-entity)
 - [Selects](#select-entity)
 - [Sensors](#sensor-entity)
+- [Switches](#switch-entity)
 
 ### Media Player entity
 
@@ -91,6 +92,12 @@ This integration provides the following sensors:
 - StormXT Status
 - Tone controls (Bass, Treble, Brightness, Center enhancement, Surround enhancement, LFE enhancement)
 
+### Switch entity
+
+This integration provides the following Switch-Entities:
+- Dolby Center Spread (only available while the Dolby Surround upmixer is active)
+- Dolby Virtualizer
+
 ## Installation instructions
 
 1. Download the integration package (tar.gz file) from the [Releases](https://github.com/tinogo/uc-intg-stormaudio/releases) page
@@ -131,7 +138,8 @@ The major changes found in each new release are listed in the [changelog](https:
 │   │   ├── number.py        # Number entity
 │   │   ├── remote.py        # Remote entity
 │   │   ├── select_entity.py # Select entity
-│   │   └── sensor.py        # Sensor entity
+│   │   ├── sensor.py        # Sensor entity
+│   │   └── switch.py        # Switch entity
 │   ├── setup.py             # Setup flow and user configuration
 │   └── stormaudio.py        # The basic TCP-/Telnet-client for communicating with StormAudio devices
 ├── config/                  # Runtime configuration storage

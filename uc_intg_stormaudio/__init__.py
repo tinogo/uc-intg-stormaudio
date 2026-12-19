@@ -19,6 +19,7 @@ from uc_intg_stormaudio.entities.number import NumberType, StormAudioNumber
 from uc_intg_stormaudio.entities.remote import StormAudioRemote
 from uc_intg_stormaudio.entities.select_entity import SelectType, StormAudioSelect
 from uc_intg_stormaudio.entities.sensor import SensorType, StormAudioSensor
+from uc_intg_stormaudio.entities.switch import StormAudioSwitch, SwitchType
 from uc_intg_stormaudio.setup import StormAudioSetupFlow
 
 
@@ -39,6 +40,9 @@ async def _run() -> None:
             ],
             lambda _device_config, dev: [
                 StormAudioNumber(dev, number_type) for number_type in NumberType
+            ],
+            lambda _device_config, dev: [
+                StormAudioSwitch(dev, switch_type) for switch_type in SwitchType
             ],
         ],
     )
