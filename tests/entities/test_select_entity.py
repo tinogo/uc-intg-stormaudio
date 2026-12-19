@@ -19,6 +19,7 @@ PRESETS = {"Movie": 1, "Music": 2, "Night": 3}
 SELECT_NAMES = {
     SelectType.AURO_PRESET: "Auro-Matic Preset",
     SelectType.AURO_STRENGTH: "Auro-Matic Strength",
+    SelectType.LOUDNESS: "Loudness",
     SelectType.PRESET: "Preset",
     SelectType.SOUND_MODE: "Sound mode",
 }
@@ -106,6 +107,22 @@ def test_sound_mode_reports_the_actual_sound_mode(isp: DeviceUnderTest) -> None:
 
 
 @pytest.mark.parametrize(
+    ("loudness_mode_id", "expected_option"), [(2, "Medium"), (None, None)]
+)
+def test_loudness_reports_the_current_setting(
+    isp: DeviceUnderTest, loudness_mode_id: int | None, expected_option: str | None
+) -> None:
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.loudness_mode_id = loudness_mode_id
+
+    assert get_attributes(isp, SelectType.LOUDNESS) == {
+        SelectAttr.STATE: SelectStates.ON,
+        SelectAttr.CURRENT_OPTION: expected_option,
+        SelectAttr.OPTIONS: ["Off", "Low", "Medium", "Full"],
+    }
+
+
+@pytest.mark.parametrize(
     ("current", "cmd_id", "params", "expected_calls"),
     [
         (7, SelectCommands.SELECT_OPTION, {"option": "3"}, [call.auro_strength_x(3)]),
@@ -187,6 +204,36 @@ def test_list_navigation_with_text_options(
 
     assert status == StatusCodes.OK
     assert device_calls.mock_calls == [call.select_sound_mode(sound_mode)]
+
+
+@pytest.mark.parametrize(
+    ("current", "cmd_id", "params", "expected_calls"),
+    [
+        (
+            1,
+            SelectCommands.SELECT_OPTION,
+            {"option": "Full"},
+            [call.loudness_x("Full")],
+        ),
+        (1, SelectCommands.SELECT_NEXT, None, [call.loudness_x("Medium")]),
+        (3, SelectCommands.SELECT_NEXT, {"cycle": True}, [call.loudness_x("Off")]),
+        (1, SelectCommands.SELECT_PREVIOUS, None, [call.loudness_x("Off")]),
+    ],
+)
+def test_loudness_navigation(
+    isp: DeviceUnderTest,
+    device_calls: MagicMock,
+    current: int,
+    cmd_id: str,
+    params: dict[str, Any] | None,
+    expected_calls: list[Any],
+) -> None:
+    isp.attributes.loudness_mode_id = current
+
+    status = send_command(isp, SelectType.LOUDNESS, cmd_id, params)
+
+    assert status == StatusCodes.OK
+    assert device_calls.mock_calls == expected_calls
 
 
 @pytest.mark.parametrize(
