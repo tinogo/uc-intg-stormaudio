@@ -97,6 +97,7 @@ This integration provides the following sensors:
 This integration provides the following Switch-Entities:
 - Dolby Center Spread (only available while the Dolby Surround upmixer is active)
 - Dolby Virtualizer
+- StormXT
 
 ## Installation instructions
 
