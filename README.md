@@ -22,6 +22,7 @@ The integration is based on the amazing work of JackJPowell's [ucapi-framework](
 - [Numbers](#number-entity)
 - [Selects](#select-entity)
 - [Sensors](#sensor-entity)
+- [Switches](#switch-entity)
 
 ### Media Player entity
 
