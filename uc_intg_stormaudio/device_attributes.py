@@ -115,6 +115,11 @@ class StormAudioDeviceAttributes:
         return self.loudness_modes.get(self.loudness_mode_id)
 
     @property
+    def loudness_list(self) -> list[str]:
+        """Returns a list of the loudness settings."""
+        return list(self.loudness_modes.values())
+
+    @property
     def preset(self) -> str | None:
         """Returns the current preset."""
         return _key_for_value(self.presets, self.preset_id)

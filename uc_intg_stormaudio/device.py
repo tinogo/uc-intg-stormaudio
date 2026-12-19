@@ -455,6 +455,23 @@ class StormAudioDevice(PersistentConnectionDevice):
             StormAudioCommands.LOUDNESS_FULL, response=StormAudioResponses.LOUDNESS_FULL
         )
 
+    async def loudness_x(self, loudness_name: str) -> None:
+        """Set the loudness to the setting with the given name."""
+        loudness_mode_id = next(
+            (
+                mode_id
+                for mode_id, name in self.device_attributes.loudness_modes.items()
+                if name == loudness_name
+            ),
+            None,
+        )
+
+        if loudness_mode_id is not None:
+            await self._send_and_wait(
+                StormAudioCommands.LOUDNESS_X_FORMAT.format(loudness_mode_id),
+                response=StormAudioResponses.LOUDNESS_X_FORMAT.format(loudness_mode_id),
+            )
+
     async def bass_up(self) -> None:
         """Increase the bass by 1dB."""
         await self._send_and_wait_for_value(

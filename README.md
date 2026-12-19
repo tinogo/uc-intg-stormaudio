@@ -71,6 +71,7 @@ This integration provides the following Number-Entities:
 This integration provides the following Select-Types:
 - Auro-Matic presets
 - Auro-Matic strength
+- Loudness
 - Presets
 - Sound mode (aka Upmixers)
 
