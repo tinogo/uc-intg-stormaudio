@@ -184,6 +184,7 @@ WAITING_COMMAND_CASES = [
     ("dolby_mode_movie", (), ["ssp.dolbymode.[1]"]),
     ("dolby_mode_music", (), ["ssp.dolbymode.[2]"]),
     ("dolby_mode_night", (), ["ssp.dolbymode.[3]"]),
+    ("dolby_mode_x", ("Music",), ["ssp.dolbymode.[2]"]),
     ("dolby_center_spread_on", (), ["ssp.cspread.on"]),
     ("dolby_center_spread_off", (), ["ssp.cspread.off"]),
     ("dolby_virtualizer_on", (), ["ssp.dolbyvirtualizer.on"]),
@@ -279,6 +280,7 @@ UNKNOWN_VALUE_CASES = [
     ("select_sound_mode", ("Unknown",)),
     ("auro_preset_x", ("Unknown",)),
     ("loudness_x", ("Unknown",)),
+    ("dolby_mode_x", ("Unknown",)),
     ("auro_strength_x", (-1,)),
     ("auro_strength_x", (16,)),
 ]

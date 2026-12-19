@@ -42,6 +42,11 @@ def _first_value(payload: str) -> Any:
     return value
 
 
+def _id_for_name(modes: dict[int, str], name: str) -> int | None:
+    """Return the id of the mode with the given name, or None if not found."""
+    return next((mode_id for mode_id, mode in modes.items() if mode == name), None)
+
+
 class StormAudioDevice(PersistentConnectionDevice):
     """StormAudio Device."""
 
@@ -457,13 +462,8 @@ class StormAudioDevice(PersistentConnectionDevice):
 
     async def loudness_x(self, loudness_name: str) -> None:
         """Set the loudness to the setting with the given name."""
-        loudness_mode_id = next(
-            (
-                mode_id
-                for mode_id, name in self.device_attributes.loudness_modes.items()
-                if name == loudness_name
-            ),
-            None,
+        loudness_mode_id = _id_for_name(
+            self.device_attributes.loudness_modes, loudness_name
         )
 
         if loudness_mode_id is not None:
@@ -627,6 +627,18 @@ class StormAudioDevice(PersistentConnectionDevice):
             StormAudioResponses.LFE_ENHANCE_X,
             lfe_enhance,
         )
+
+    async def dolby_mode_x(self, dolby_mode_name: str) -> None:
+        """Set the Dolby mode to the mode with the given name."""
+        dolby_mode_id = _id_for_name(
+            self.device_attributes.dolby_modes, dolby_mode_name
+        )
+
+        if dolby_mode_id is not None:
+            await self._send_and_wait(
+                StormAudioCommands.DOLBY_MODE_X_FORMAT.format(dolby_mode_id),
+                response=StormAudioResponses.DOLBY_MODE_X_FORMAT.format(dolby_mode_id),
+            )
 
     async def dolby_mode_off(self) -> None:
         """Set the Dolby mode to off mode."""
