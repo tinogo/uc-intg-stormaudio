@@ -22,6 +22,7 @@ ENTITIES = tuple(
         "remote",
         "select_entity",
         "sensor",
+        "switch",
     )
 )
 SETUP = ("setup", "discover")
