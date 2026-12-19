@@ -11,6 +11,13 @@ _Changes in the next release_
 
 ---
 
+## [0.33.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.32.0...v0.33.0) (2026-12-19)
+
+
+### Features
+
+* add a select entity for the Dolby mode ([#272](https://github.com/tinogo/uc-intg-stormaudio/issues/272)) ([ec0bf7f](https://github.com/tinogo/uc-intg-stormaudio/commit/ec0bf7fe21457497d3a9424cc09be023e9b0e307))
+
 ## [0.32.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.31.0...v0.32.0) (2026-12-19)
 
 
