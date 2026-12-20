@@ -2,6 +2,7 @@
 
 from operator import attrgetter
 from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -184,4 +185,131 @@ def test_unknown_preset_id_has_no_preset_name(isp: DeviceUnderTest) -> None:
 def test_unknown_messages_are_ignored(isp: DeviceUnderTest, message: str) -> None:
     isp.handle(message)
 
+    isp.push_update.assert_not_called()
+
+
+ZONE_LIST = (
+    "ssp.zones.start",
+    'ssp.zones.list.[1, "Digital Zone2", 2000, 1, 1, -75, 0.0, 1, 0, 0, 1, 2, 0, -2, 3, 0, 0, 0]',
+    'ssp.zones.list.[4, "My "Kids" Room", 2002, 0, 0, -40.5, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]',
+    "ssp.zones.end",
+)
+
+
+def test_zone_list_is_collected_and_persisted(isp: DeviceUnderTest) -> None:
+    isp.handle(*ZONE_LIST[:-1])
+    isp.push_update.assert_not_called()
+
+    isp.handle(ZONE_LIST[-1])
+    isp.push_update.assert_called_once()
+
+    zone2, kids_room = isp.attributes.zones[1], isp.attributes.zones[4]
+    assert (zone2.name, zone2.volume, zone2.bass, zone2.treble) == (
+        "Digital Zone2",
+        25,
+        -2,
+        3,
+    )
+    assert (zone2.use_zone2_source, zone2.eq, zone2.muted) == (True, True, True)
+    assert zone2.loudness == "Medium"
+    assert (kids_room.name, kids_room.volume) == ('My "Kids" Room', 60)
+    assert (kids_room.use_zone2_source, kids_room.eq, kids_room.muted) == (
+        False,
+        False,
+        False,
+    )
+    isp.update_config.assert_called_once_with(
+        zones={"Digital Zone2": 1, 'My "Kids" Room': 4}
+    )
+
+
+def test_new_zones_register_their_entities(isp: DeviceUnderTest) -> None:
+    driver = MagicMock()
+    isp.device._driver = driver
+
+    isp.handle(*ZONE_LIST)
+
+    driver.register_available_entities.assert_called_once_with(
+        isp.device.device_config, isp.device
+    )
+
+
+def test_unchanged_zones_are_not_persisted_again(isp: DeviceUnderTest) -> None:
+    driver = MagicMock()
+    isp.device._driver = driver
+    isp.device.device_config.zones = {"Digital Zone2": 1, 'My "Kids" Room': 4}
+
+    isp.handle(*ZONE_LIST)
+
+    isp.update_config.assert_not_called()
+    driver.register_available_entities.assert_not_called()
+
+
+def test_zones_missing_from_the_list_are_dropped(isp: DeviceUnderTest) -> None:
+    isp.handle(*ZONE_LIST)
+    isp.attributes.zones[1].profiles = {"Downmix": 1}
+
+    isp.handle("ssp.zones.start", ZONE_LIST[1], "ssp.zones.end")
+
+    assert list(isp.attributes.zones) == [1]
+    assert isp.attributes.zones[1].profiles == {"Downmix": 1}
+    isp.update_config.assert_called_with(zones={"Digital Zone2": 1})
+
+
+def test_zone_profiles_are_collected(isp: DeviceUnderTest) -> None:
+    isp.handle(*ZONE_LIST)
+    isp.attributes.zones[1].profiles = {"Old": 99}
+    isp.push_update.reset_mock()
+
+    isp.handle(
+        "ssp.zones.profiles.start",
+        'ssp.zones.profiles.list.[1, 1, "Downmix", 0, 0, 0, 0, 0]',
+        'ssp.zones.profiles.list.[1, 7, "Late "Night"", 1, 0, 0, 0, 0]',
+        'ssp.zones.profiles.list.[3, 241, "Default", 1, 0, 0, 0, 0]',
+    )
+    isp.push_update.assert_not_called()
+
+    isp.handle("ssp.zones.profiles.end")
+    isp.push_update.assert_called_once()
+
+    zone2 = isp.attributes.zones[1]
+    assert zone2.profile_list == ["Downmix", 'Late "Night"']
+    assert zone2.profile == 'Late "Night"'
+    assert isp.attributes.zones[4].profiles == {}
+    assert 3 not in isp.attributes.zones
+
+
+@pytest.mark.parametrize(
+    ("message", "attribute", "expected"),
+    [
+        ("ssp.zones.volume.[1, -55]", "volume", 45),
+        ("ssp.zones.volume.[1, -55.5]", "volume", 45),
+        ("ssp.zones.mute.[1, 1]", "muted", True),
+        ("ssp.zones.mute.[1, 0]", "muted", False),
+        ("ssp.zones.eq.[1, 0]", "eq", False),
+        ("ssp.zones.loudness.[1, 3]", "loudness_mode_id", 3),
+        ("ssp.zones.bass.[1, 4]", "bass", 4),
+        ("ssp.zones.treble.[1, -6]", "treble", -6),
+        ("ssp.zones.useZone2.[1, 0]", "use_zone2_source", False),
+        ("ssp.zones.profiles.[1, 7]", "profile_id", 7),
+    ],
+)
+def test_zone_value_response(
+    isp: DeviceUnderTest, message: str, attribute: str, expected: Any
+) -> None:
+    isp.handle(*ZONE_LIST)
+    isp.push_update.reset_mock()
+
+    isp.handle(message)
+
+    assert getattr(isp.attributes.zones[1], attribute) == expected
+    isp.push_update.assert_called_once()
+
+
+def test_zone_value_response_for_an_unknown_zone_is_ignored(
+    isp: DeviceUnderTest,
+) -> None:
+    isp.handle("ssp.zones.volume.[1, -55]")
+
+    assert isp.attributes.zones == {}
     isp.push_update.assert_not_called()

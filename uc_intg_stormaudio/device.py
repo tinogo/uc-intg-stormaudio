@@ -9,6 +9,7 @@ sends commands, and tracks the device state.
 
 import json
 import logging
+from collections.abc import Callable
 from typing import Any
 
 from ucapi_framework import PersistentConnectionDevice
@@ -22,7 +23,10 @@ from uc_intg_stormaudio.const import (
     StormAudioResponses,
     StormAudioStates,
 )
-from uc_intg_stormaudio.device_attributes import StormAudioDeviceAttributes
+from uc_intg_stormaudio.device_attributes import (
+    StormAudioDeviceAttributes,
+    ZoneAttributes,
+)
 from uc_intg_stormaudio.helpers import fix_json
 from uc_intg_stormaudio.stormaudio import StormAudioClient
 
@@ -42,6 +46,24 @@ def _first_value(payload: str) -> Any:
     return value
 
 
+def _zone_volume(value: float) -> int:
+    """Convert the relative volume of a zone to the absolute scale of the remotes."""
+    return int(value) + MAX_VOLUME
+
+
+# The zone attribute and value conversion of each "ssp.zones.<name>.[zone, value]" response.
+_ZONE_VALUE_RESPONSES: dict[str, tuple[str, Callable[[Any], Any]]] = {
+    StormAudioResponses.ZONES_VOLUME_X: ("volume", _zone_volume),
+    StormAudioResponses.ZONES_MUTE_X: ("muted", bool),
+    StormAudioResponses.ZONES_EQ_X: ("eq", bool),
+    StormAudioResponses.ZONES_LOUDNESS_X: ("loudness_mode_id", int),
+    StormAudioResponses.ZONES_BASS_X: ("bass", int),
+    StormAudioResponses.ZONES_TREBLE_X: ("treble", int),
+    StormAudioResponses.ZONES_USE_ZONE2_X: ("use_zone2_source", bool),
+    StormAudioResponses.ZONES_PROFILE_X: ("profile_id", int),
+}
+
+
 def _id_for_name(modes: dict[int, str], name: str) -> int | None:
     """Return the id of the mode with the given name, or None if not found."""
     return next((mode_id for mode_id, mode in modes.items() if mode == name), None)
@@ -59,6 +81,7 @@ class StormAudioDevice(PersistentConnectionDevice):
         )
 
         self._client = StormAudioClient(self.address, self.device_config.port)
+        self._listed_zones: dict[str, int] = {}
 
     @property
     def address(self) -> str:
@@ -167,6 +190,18 @@ class StormAudioDevice(PersistentConnectionDevice):
             case StormAudioResponses.PRESET_LIST_END:
                 self.update_config(presets=attributes.presets)
                 return True
+            case StormAudioResponses.ZONES_LIST_START:
+                self._listed_zones = {}
+                return False
+            case StormAudioResponses.ZONES_LIST_END:
+                self._finish_zone_list()
+                return True
+            case StormAudioResponses.ZONES_PROFILES_START:
+                for zone in attributes.zones.values():
+                    zone.profiles = {}
+                return False
+            case StormAudioResponses.ZONES_PROFILES_END:
+                return True
 
         # Responses with a value payload, e.g. "ssp.vol.[-55.0]"
         prefix, bracket, rest = message.partition("[")
@@ -249,10 +284,77 @@ class StormAudioDevice(PersistentConnectionDevice):
                 attributes.auro_preset_id = _first_value(payload)
             case StormAudioResponses.AURO_STRENGTH_X:
                 attributes.auro_strength = _first_value(payload)
+            case StormAudioResponses.ZONES_LIST_X:
+                self._apply_zone_list_entry(payload)
+                return False
+            case StormAudioResponses.ZONES_PROFILES_LIST_X:
+                zone_id, profile_id, name, active, *_tail = _parse_values(
+                    fix_json(payload)
+                )
+                zone = attributes.zones.get(zone_id)
+                if zone is not None:
+                    zone.profiles[name] = profile_id
+                    if active:
+                        zone.profile_id = profile_id
+                return False
+            case _ if prefix in _ZONE_VALUE_RESPONSES:
+                attribute, convert = _ZONE_VALUE_RESPONSES[prefix]
+                zone_id, value, *_tail = _parse_values(payload)
+                zone = attributes.zones.get(zone_id)
+                if zone is None:
+                    return False
+                setattr(zone, attribute, convert(value))
             case _:
                 return False
 
         return True
+
+    def _apply_zone_list_entry(self, payload: str) -> None:
+        """Apply an entry of the zone list, e.g. '[1, "Zone2", 2000, 1, 0, -75, ...]'."""
+        (
+            zone_id,
+            name,
+            _layout,
+            _type,
+            use_zone2_source,
+            volume,
+            _delay,
+            eq,
+            _lipsync,
+            _mode,
+            muted,
+            loudness_mode_id,
+            _av_zones,
+            bass,
+            treble,
+            *_tail,
+        ) = _parse_values(fix_json(payload))
+        zone = self.device_attributes.zones.setdefault(zone_id, ZoneAttributes())
+        zone.name = name
+        zone.use_zone2_source = bool(use_zone2_source)
+        zone.volume = _zone_volume(volume)
+        zone.eq = bool(eq)
+        zone.muted = bool(muted)
+        zone.loudness_mode_id = loudness_mode_id
+        zone.bass = bass
+        zone.treble = treble
+        self._listed_zones[name] = zone_id
+
+    def _finish_zone_list(self) -> None:
+        """Drop the zones missing from the list and register entities for new ones."""
+        zones = self.device_attributes.zones
+        listed_zone_ids = set(self._listed_zones.values())
+        for zone_id in [zone_id for zone_id in zones if zone_id not in listed_zone_ids]:
+            del zones[zone_id]
+
+        if self._listed_zones == self._device_config.zones:
+            return
+
+        self.update_config(zones=self._listed_zones)
+        # Zone entities are created from the persisted zones, so they also exist
+        # while the processor is unreachable; register the ones of new zones now.
+        if self.driver is not None:
+            self.driver.register_available_entities(self._device_config, self)
 
     async def _send_command(self, command: str) -> None:
         """Send a command to the device."""

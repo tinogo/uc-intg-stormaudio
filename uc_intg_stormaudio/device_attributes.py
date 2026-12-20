@@ -30,6 +30,45 @@ class HdmiOutput:
     hdr: str | None = None
 
 
+LOUDNESS_MODES: dict[int, str] = {
+    0: "Off",
+    1: "Low",
+    2: "Medium",
+    3: "Full",
+}
+
+
+@dataclass
+class ZoneAttributes:
+    """State of a zone (e.g. Zone2 or a headphone zone) of the StormAudio ISP."""
+
+    name: str = ""
+    bass: int = 0
+    eq: bool = False
+    loudness_mode_id: int | None = None
+    muted: bool = False
+    profiles: dict[str, int] = field(default_factory=dict)
+    profile_id: int | None = None
+    treble: int = 0
+    use_zone2_source: bool = False
+    volume: int = 0
+
+    @property
+    def loudness(self) -> str | None:
+        """Returns the current loudness setting of the zone."""
+        return LOUDNESS_MODES.get(self.loudness_mode_id)
+
+    @property
+    def profile(self) -> str | None:
+        """Returns the active audio profile of the zone."""
+        return _key_for_value(self.profiles, self.profile_id)
+
+    @property
+    def profile_list(self) -> list[str]:
+        """Returns a list of the audio profiles of the zone."""
+        return list(self.profiles.keys())
+
+
 @dataclass
 class StormAudioDeviceAttributes:
     """
@@ -52,12 +91,7 @@ class StormAudioDeviceAttributes:
         2: "Music",
         3: "Night",
     }
-    loudness_modes: ClassVar[dict[int, str]] = {
-        0: "Off",
-        1: "Low",
-        2: "Medium",
-        3: "Full",
-    }
+    loudness_modes: ClassVar[dict[int, str]] = LOUDNESS_MODES
     upmixer_modes: ClassVar[dict[str, int]] = {
         "Native": UpmixerMode.NATIVE,
         "Stereo Downmix": UpmixerMode.STEREO_DOWNMIX,
@@ -93,6 +127,7 @@ class StormAudioDeviceAttributes:
     treble: int = 0
     upmixer_mode_id: int | None = None
     volume: int = 0
+    zones: dict[int, ZoneAttributes] = field(default_factory=dict)
 
     @property
     def auro_preset(self) -> str | None:

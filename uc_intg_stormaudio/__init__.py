@@ -20,6 +20,7 @@ from uc_intg_stormaudio.entities.remote import StormAudioRemote
 from uc_intg_stormaudio.entities.select_entity import SelectType, StormAudioSelect
 from uc_intg_stormaudio.entities.sensor import SensorType, StormAudioSensor
 from uc_intg_stormaudio.entities.switch import StormAudioSwitch, SwitchType
+from uc_intg_stormaudio.entities.zone_media_player import StormAudioZoneMediaPlayer
 from uc_intg_stormaudio.setup import StormAudioSetupFlow
 
 
@@ -43,6 +44,11 @@ async def _run() -> None:
             ],
             lambda _device_config, dev: [
                 StormAudioSwitch(dev, switch_type) for switch_type in SwitchType
+            ],
+            # One media player per zone persisted from the processor's zone list.
+            lambda device_config, dev: [
+                StormAudioZoneMediaPlayer(device_config, dev, zone_name, zone_id)
+                for zone_name, zone_id in device_config.zones.items()
             ],
         ],
     )
