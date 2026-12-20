@@ -11,6 +11,18 @@ _Changes in the next release_
 
 ---
 
+## [1.0.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.33.0...v1.0.0) (2026-12-20)
+
+
+### Features
+
+* **#5:** add media player entities for the zones ([#276](https://github.com/tinogo/uc-intg-stormaudio/issues/276)) ([9e222a1](https://github.com/tinogo/uc-intg-stormaudio/commit/9e222a1ca3d72bcc38e5383a1b274acd30545261)), refs [#5](https://github.com/tinogo/uc-intg-stormaudio/issues/5)
+
+
+### Miscellaneous
+
+* strengthen architecture tests with layered allowlists ([#274](https://github.com/tinogo/uc-intg-stormaudio/issues/274)) ([9d82210](https://github.com/tinogo/uc-intg-stormaudio/commit/9d822108ff95a305ae5d9ce82f0ff4899f0ecd0e))
+
 ## [0.33.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.32.0...v0.33.0) (2026-12-19)
 
 
