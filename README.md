@@ -23,6 +23,7 @@ The integration is based on the amazing work of JackJPowell's [ucapi-framework](
 - [Selects](#select-entity)
 - [Sensors](#sensor-entity)
 - [Switches](#switch-entity)
+- [Zone media players](#zone-media-player-entity)
 
 ### Media Player entity
 
@@ -101,6 +102,23 @@ This integration provides the following Switch-Entities:
 - Dolby Virtualizer
 - StormXT
 
+### Zone media player entity
+
+The integration creates an additional Media Player entity for every zone configured in your ISP (e.g. Zone2 or headphone zones). The zones are read from the ISP as soon as the integration connects to it (even while the ISP is in standby) and are remembered, so their entities stay available while the ISP is unreachable. Controlling a zone requires the ISP to be powered on. Entities for newly configured zones are added automatically; restart the integration to remove the entities of deleted zones.
+
+The zone Media Player entities implement the following features:
+- `VOLUME`: Enables adjusting the zone's volume slider via the Remote 3's touch slider
+- `VOLUME_UP_DOWN`: Provides dedicated volume up/down commands for the zone
+- `MUTE`, `UNMUTE`, `MUTE_TOGGLE`: Mutes/unmutes the zone
+- `SELECT_SOUND_MODE`: Provides a dropdown of the zone's audio profiles
+
+The zone state follows the power state of the ISP. Furthermore, the following Simple-Commands are available for each zone:
+- `VOLUME_UP`, `VOLUME_DOWN`, `MUTE_ON`, `MUTE_OFF`, `MUTE_TOGGLE`
+- `EQ_ON`, `EQ_OFF`, `EQ_TOGGLE`
+- `LOUDNESS_OFF`, `LOUDNESS_LOW`, `LOUDNESS_MEDIUM`, `LOUDNESS_FULL`
+- `BASS_UP`, `BASS_DOWN`, `BASS_RESET`, `TREBLE_UP`, `TREBLE_DOWN`, `TREBLE_RESET`
+- `ZONE2_SOURCE_ON`, `ZONE2_SOURCE_OFF`, `ZONE2_SOURCE_TOGGLE`: Plays the Zone2 source instead of the main source in the zone
+
 ## Installation instructions
 
 1. Download the integration package (tar.gz file) from the [Releases](https://github.com/tinogo/uc-intg-stormaudio/releases) page
@@ -142,9 +160,11 @@ The major changes found in each new release are listed in the [changelog](https:
 │   │   ├── remote.py        # Remote entity
 │   │   ├── select_entity.py # Select entity
 │   │   ├── sensor.py        # Sensor entity
-│   │   └── switch.py        # Switch entity
+│   │   ├── switch.py        # Switch entity
+│   │   └── zone_media_player.py # Media player entity of a zone
 │   ├── setup.py             # Setup flow and user configuration
-│   └── stormaudio.py        # The basic TCP-/Telnet-client for communicating with StormAudio devices
+│   ├── stormaudio.py        # The basic TCP-/Telnet-client for communicating with StormAudio devices
+│   └── zone.py              # Commands of a single zone of the StormAudio ISP
 ├── config/                  # Runtime configuration storage
 ├── Dockerfile               # Container image and driver build configuration
 ├── pyproject.toml           # Project and dependency configuration

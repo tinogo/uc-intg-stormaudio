@@ -85,6 +85,32 @@ class SimpleCommands(StrEnum):
     DOLBY_VIRTUALIZER_TOGGLE = "DOLBY_VIRTUALIZER_TOGGLE"
 
 
+class ZoneSimpleCommands(StrEnum):
+    """Simple commands of the zone media-player entities."""
+
+    VOLUME_UP = "VOLUME_UP"
+    VOLUME_DOWN = "VOLUME_DOWN"
+    MUTE_ON = "MUTE_ON"
+    MUTE_OFF = "MUTE_OFF"
+    MUTE_TOGGLE = "MUTE_TOGGLE"
+    EQ_ON = "EQ_ON"
+    EQ_OFF = "EQ_OFF"
+    EQ_TOGGLE = "EQ_TOGGLE"
+    LOUDNESS_OFF = "LOUDNESS_OFF"
+    LOUDNESS_LOW = "LOUDNESS_LOW"
+    LOUDNESS_MEDIUM = "LOUDNESS_MEDIUM"
+    LOUDNESS_FULL = "LOUDNESS_FULL"
+    BASS_UP = "BASS_UP"
+    BASS_DOWN = "BASS_DOWN"
+    BASS_RESET = "BASS_RESET"
+    TREBLE_UP = "TREBLE_UP"
+    TREBLE_DOWN = "TREBLE_DOWN"
+    TREBLE_RESET = "TREBLE_RESET"
+    ZONE2_SOURCE_ON = "ZONE2_SOURCE_ON"
+    ZONE2_SOURCE_OFF = "ZONE2_SOURCE_OFF"
+    ZONE2_SOURCE_TOGGLE = "ZONE2_SOURCE_TOGGLE"
+
+
 class StormAudioCommands(StrEnum):
     """Telnet commands to a StormAudio device."""
 
@@ -167,6 +193,24 @@ class StormAudioCommands(StrEnum):
     DOLBY_VIRTUALIZER_TOGGLE = "ssp.dolbyvirtualizer.toggle"
 
 
+class StormAudioZoneCommands(StrEnum):
+    """Telnet commands to a zone of a StormAudio device; the first value is the zone ID."""
+
+    VOLUME_X_FORMAT = "ssp.zones.volume.[{}, {}]"
+    VOLUME_UP_FORMAT = "ssp.zones.volume.up.[{}]"
+    VOLUME_DOWN_FORMAT = "ssp.zones.volume.down.[{}]"
+    MUTE_X_FORMAT = "ssp.zones.mute.[{}, {}]"
+    MUTE_TOGGLE_FORMAT = "ssp.zones.mute.toggle.[{}]"
+    EQ_X_FORMAT = "ssp.zones.eq.[{}, {}]"
+    EQ_TOGGLE_FORMAT = "ssp.zones.eq.toggle.[{}]"
+    LOUDNESS_X_FORMAT = "ssp.zones.loudness.[{}, {}]"
+    BASS_X_FORMAT = "ssp.zones.bass.[{}, {}]"
+    TREBLE_X_FORMAT = "ssp.zones.treble.[{}, {}]"
+    USE_ZONE2_X_FORMAT = "ssp.zones.useZone2.[{}, {}]"
+    USE_ZONE2_TOGGLE_FORMAT = "ssp.zones.useZone2.toggle.[{}]"
+    PROFILE_X_FORMAT = "ssp.zones.profiles.[{}, {}]"
+
+
 class StormAudioResponses(StrEnum):
     """Telnet responses from a StormAudio device."""
 
@@ -240,6 +284,20 @@ class StormAudioResponses(StrEnum):
     VIDEO_HDMI_2_COLOR_DEPTH_X = "ssp.hdmi2.colordepth."
     VIDEO_HDMI_2_MODE_X = "ssp.hdmi2.mode."
     VIDEO_HDMI_2_HDR_X = "ssp.hdmi2.hdr."
+    ZONES_LIST_START = "ssp.zones.start"
+    ZONES_LIST_END = "ssp.zones.end"
+    ZONES_LIST_X = "ssp.zones.list."
+    ZONES_VOLUME_X = "ssp.zones.volume."
+    ZONES_MUTE_X = "ssp.zones.mute."
+    ZONES_EQ_X = "ssp.zones.eq."
+    ZONES_LOUDNESS_X = "ssp.zones.loudness."
+    ZONES_BASS_X = "ssp.zones.bass."
+    ZONES_TREBLE_X = "ssp.zones.treble."
+    ZONES_USE_ZONE2_X = "ssp.zones.useZone2."
+    ZONES_PROFILES_START = "ssp.zones.profiles.start"
+    ZONES_PROFILES_END = "ssp.zones.profiles.end"
+    ZONES_PROFILES_LIST_X = "ssp.zones.profiles.list."
+    ZONES_PROFILE_X = "ssp.zones.profiles."
 
 
 class StormAudioStates(StrEnum):

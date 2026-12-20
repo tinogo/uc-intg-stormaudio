@@ -35,3 +35,6 @@ class StormAudioConfig:
 
     presets: dict[str, int] = field(default_factory=dict)
     """Dictionary containing all the currently configured presets of the StormAudio ISP."""
+
+    zones: dict[str, int] = field(default_factory=dict)
+    """Dictionary containing the names and IDs of the currently configured zones of the StormAudio ISP."""

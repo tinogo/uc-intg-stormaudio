@@ -98,6 +98,7 @@ only_mutate = [
     "uc_intg_stormaudio/entities/*.py",
     "uc_intg_stormaudio/helpers.py",
     "uc_intg_stormaudio/simple_commands.py",
+    "uc_intg_stormaudio/zone.py",
 ]
 # Log calls, including their arguments on the following lines, are not part of the
 # tested behavior.

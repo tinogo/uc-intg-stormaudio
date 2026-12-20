@@ -22,6 +22,7 @@ ENTITIES = tuple(
         "select_entity",
         "sensor",
         "switch",
+        "zone_media_player",
     )
 )
 LAYERS: dict[str, tuple[str, ...]] = {
@@ -32,6 +33,7 @@ LAYERS: dict[str, tuple[str, ...]] = {
     "stormaudio": ("stormaudio",),
     "device": ("device",),
     "simple_commands": ("simple_commands",),
+    "zone": ("zone",),
     "entities": ENTITIES,
     "discovery": ("discover",),
     "setup": ("setup",),
@@ -48,7 +50,8 @@ ALLOWED_DEPENDENCIES: dict[str, tuple[str, ...]] = {
     "stormaudio": (),
     "device": (*FOUNDATION, "stormaudio"),
     "simple_commands": (*FOUNDATION, "device"),
-    "entities": (*FOUNDATION, "device", "simple_commands"),
+    "zone": (*FOUNDATION, "device"),
+    "entities": (*FOUNDATION, "device", "simple_commands", "zone"),
     "discovery": (*FOUNDATION, "stormaudio"),
     "setup": (*FOUNDATION, "stormaudio", "discovery"),
     "composition_root": tuple(
@@ -65,6 +68,7 @@ ALLOWED_THIRD_PARTY: dict[str, tuple[str, ...]] = {
     "stormaudio": (),
     "device": ("ucapi_framework",),
     "simple_commands": (),
+    "zone": (),
     "entities": ("ucapi", "ucapi_framework"),
     "discovery": ("ucapi_framework",),
     "setup": ("ucapi", "ucapi_framework"),
