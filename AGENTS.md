@@ -46,3 +46,4 @@ Run the driver locally with `uv run python3 uc_intg_stormaudio` or `uv run pytho
 - When adding a select, sensor, or switch type, extend its `StrEnum` and corresponding configuration map; entity construction is already registered for every enum member in `__init__.py`.
 - When adding or removing a dependency, use `uv add` or `uv remove` and commit the updated `uv.lock`. Docker images install dependencies from `pyproject.toml` and `uv.lock`.
 - Keep integration metadata in `driver.json` aligned with changes that affect the published driver or supported API.
+- Pull request titles and commit messages must follow [Conventional Commits](https://www.conventionalcommits.org/) (`<type>(<optional scope>): <lowercase description>`, e.g. `feat: add a select entity for the Dolby mode`, `test: …`, `docs: …`, `chore(deps): …`). PRs are squash-merged and release-please derives versions and the changelog from the titles.
