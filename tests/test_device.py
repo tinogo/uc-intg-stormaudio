@@ -245,6 +245,13 @@ def test_unchanged_zones_are_not_persisted_again(isp: DeviceUnderTest) -> None:
     driver.register_available_entities.assert_not_called()
 
 
+def test_zone_list_entry_without_a_list_start_is_applied(isp: DeviceUnderTest) -> None:
+    isp.handle(ZONE_LIST[1], "ssp.zones.end")
+
+    assert isp.attributes.zones[1].name == "Digital Zone2"
+    isp.update_config.assert_called_once_with(zones={"Digital Zone2": 1})
+
+
 def test_zones_missing_from_the_list_are_dropped(isp: DeviceUnderTest) -> None:
     isp.handle(*ZONE_LIST)
     isp.attributes.zones[1].profiles = {"Downmix": 1}

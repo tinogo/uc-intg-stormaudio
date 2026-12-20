@@ -17,7 +17,7 @@ type ZoneCommand = Callable[[StormAudioZone], Coroutine[Any, Any, None]]
 @pytest.fixture
 def zone(isp: DeviceUnderTest) -> StormAudioZone:
     isp.attributes.zones[2] = ZoneAttributes(
-        name="Zone2", bass=5, treble=-6, profiles={"Downmix": 11}
+        name="Zone2", bass=4, treble=-4, profiles={"Downmix": 11}
     )
     return StormAudioZone(isp.device, 2)
 
@@ -42,12 +42,12 @@ def run(isp: DeviceUnderTest, zone: StormAudioZone, command: ZoneCommand) -> Non
         (lambda zone: zone.eq_toggle(), "ssp.zones.eq.toggle.[2]"),
         (lambda zone: zone.loudness_x(3), "ssp.zones.loudness.[2, 3]"),
         (lambda zone: zone.bass_x(9), "ssp.zones.bass.[2, 6]"),
-        (lambda zone: zone.bass_up(), "ssp.zones.bass.[2, 6]"),
-        (lambda zone: zone.bass_down(), "ssp.zones.bass.[2, 4]"),
+        (lambda zone: zone.bass_up(), "ssp.zones.bass.[2, 5]"),
+        (lambda zone: zone.bass_down(), "ssp.zones.bass.[2, 3]"),
         (lambda zone: zone.bass_reset(), "ssp.zones.bass.[2, 0]"),
         (lambda zone: zone.treble_x(-9), "ssp.zones.treble.[2, -6]"),
-        (lambda zone: zone.treble_up(), "ssp.zones.treble.[2, -5]"),
-        (lambda zone: zone.treble_down(), "ssp.zones.treble.[2, -6]"),
+        (lambda zone: zone.treble_up(), "ssp.zones.treble.[2, -3]"),
+        (lambda zone: zone.treble_down(), "ssp.zones.treble.[2, -5]"),
         (lambda zone: zone.treble_reset(), "ssp.zones.treble.[2, 0]"),
         (lambda zone: zone.zone2_source_on(), "ssp.zones.useZone2.[2, 1]"),
         (lambda zone: zone.zone2_source_off(), "ssp.zones.useZone2.[2, 0]"),
@@ -127,11 +127,11 @@ def test_zone_state_is_the_processor_state(
         (ZoneSimpleCommands.LOUDNESS_LOW, "ssp.zones.loudness.[2, 1]"),
         (ZoneSimpleCommands.LOUDNESS_MEDIUM, "ssp.zones.loudness.[2, 2]"),
         (ZoneSimpleCommands.LOUDNESS_FULL, "ssp.zones.loudness.[2, 3]"),
-        (ZoneSimpleCommands.BASS_UP, "ssp.zones.bass.[2, 6]"),
-        (ZoneSimpleCommands.BASS_DOWN, "ssp.zones.bass.[2, 4]"),
+        (ZoneSimpleCommands.BASS_UP, "ssp.zones.bass.[2, 5]"),
+        (ZoneSimpleCommands.BASS_DOWN, "ssp.zones.bass.[2, 3]"),
         (ZoneSimpleCommands.BASS_RESET, "ssp.zones.bass.[2, 0]"),
-        (ZoneSimpleCommands.TREBLE_UP, "ssp.zones.treble.[2, -5]"),
-        (ZoneSimpleCommands.TREBLE_DOWN, "ssp.zones.treble.[2, -6]"),
+        (ZoneSimpleCommands.TREBLE_UP, "ssp.zones.treble.[2, -3]"),
+        (ZoneSimpleCommands.TREBLE_DOWN, "ssp.zones.treble.[2, -5]"),
         (ZoneSimpleCommands.TREBLE_RESET, "ssp.zones.treble.[2, 0]"),
         (ZoneSimpleCommands.ZONE2_SOURCE_ON, "ssp.zones.useZone2.[2, 1]"),
         (ZoneSimpleCommands.ZONE2_SOURCE_OFF, "ssp.zones.useZone2.[2, 0]"),
