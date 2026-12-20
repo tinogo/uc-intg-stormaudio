@@ -104,7 +104,7 @@ This integration provides the following Switch-Entities:
 
 ### Zone media player entity
 
-The integration creates an additional Media Player entity for every zone configured in your ISP (e.g. Zone2 or headphone zones). The zones are read from the ISP after connecting to it (the ISP only reports its zones while it is powered on) and are remembered, so their entities stay available while the ISP is in standby. Entities for newly configured zones are added automatically; restart the integration to remove the entities of deleted zones.
+The integration creates an additional Media Player entity for every zone configured in your ISP (e.g. Zone2 or headphone zones). The zones are read from the ISP as soon as the integration connects to it (even while the ISP is in standby) and are remembered, so their entities stay available while the ISP is unreachable. Controlling a zone requires the ISP to be powered on. Entities for newly configured zones are added automatically; restart the integration to remove the entities of deleted zones.
 
 The zone Media Player entities implement the following features:
 - `VOLUME`: Enables adjusting the zone's volume slider via the Remote 3's touch slider
