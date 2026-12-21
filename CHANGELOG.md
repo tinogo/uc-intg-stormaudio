@@ -11,6 +11,26 @@ _Changes in the next release_
 
 ---
 
+## [1.1.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v1.0.0...v1.1.0) (2026-12-21)
+
+
+### Features
+
+* add a switch for the DTS dialog normalization ([#281](https://github.com/tinogo/uc-intg-stormaudio/issues/281)) ([4a6cfdf](https://github.com/tinogo/uc-intg-stormaudio/commit/4a6cfdfc71c6c6fd057796537c7e1edfa07902b0))
+* add select entities for the IMAX mode and StormXT ([#280](https://github.com/tinogo/uc-intg-stormaudio/issues/280)) ([eccb676](https://github.com/tinogo/uc-intg-stormaudio/commit/eccb676a6c4e790dc4abdbd250a16ea231409a14))
+* only offer the dolby mode and virtualizer while dolby surround is active ([#283](https://github.com/tinogo/uc-intg-stormaudio/issues/283)) ([929a8f4](https://github.com/tinogo/uc-intg-stormaudio/commit/929a8f421c64de4ba1a97643f3133d74e71e43b7))
+
+
+### Bug Fixes
+
+* show the preferred surround mode in the sound mode select ([#282](https://github.com/tinogo/uc-intg-stormaudio/issues/282)) ([0cb2ed2](https://github.com/tinogo/uc-intg-stormaudio/commit/0cb2ed2c8a466c35d19395599adf31356f6af234))
+
+
+### Miscellaneous
+
+* **deps:** Bump the "uv-version" group with 2 updates across multiple ecosystems ([#279](https://github.com/tinogo/uc-intg-stormaudio/issues/279)) ([4fd1c94](https://github.com/tinogo/uc-intg-stormaudio/commit/4fd1c9404b8c23ecb084dc81771c114a73a5cfb9))
+* **deps:** Bump the python-dependencies group with 2 updates ([#277](https://github.com/tinogo/uc-intg-stormaudio/issues/277)) ([73e795e](https://github.com/tinogo/uc-intg-stormaudio/commit/73e795ee0682fac2931cddc78b1df16f99477aea))
+
 ## [1.0.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v0.33.0...v1.0.0) (2026-12-20)
 
 
