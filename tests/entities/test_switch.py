@@ -25,6 +25,11 @@ SWITCH_TYPES = {
         "dolby_virtualizer",
         "dolby_virtualizer",
     ),
+    SwitchType.DTS_DIALOG_NORM: (
+        "DTS Dialog Normalization",
+        "dts_dialog_norm",
+        "dts_dialog_norm",
+    ),
     SwitchType.STORM_XT: ("StormXT", "storm_xt_active", "storm_xt"),
 }
 
@@ -117,6 +122,7 @@ def test_sync_state_reflects_the_device_and_switch_state(
 ) -> None:
     isp.attributes.state = device_state
     isp.attributes.actual_upmixer_mode_id = UpmixerMode.DOLBY_SURROUND
+    isp.attributes.audio_stream = "DTS:X"
     setattr(isp.attributes, SWITCH_TYPES[switch_type][1], value)
 
     update = sync_state(isp, monkeypatch, switch_type)
@@ -169,5 +175,30 @@ def test_center_spread_is_only_available_with_the_dolby_upmixer(
     setattr(isp.attributes, SWITCH_TYPES[switch_type][1], True)
 
     update = sync_state(isp, monkeypatch, switch_type)
+
+    update.assert_called_once_with({SwitchAttr.STATE: expected_state})
+
+
+@pytest.mark.parametrize(
+    ("audio_stream", "expected_state"),
+    [
+        ("DTS:X", SwitchStates.ON),
+        ("DTS:X IMAX", SwitchStates.ON),
+        ("IMAX", SwitchStates.ON),
+        ("Dolby Atmos", SwitchStates.UNAVAILABLE),
+        (None, SwitchStates.UNAVAILABLE),
+    ],
+)
+def test_dts_dialog_norm_is_only_available_with_dts_or_imax_streams(
+    isp: DeviceUnderTest,
+    monkeypatch: pytest.MonkeyPatch,
+    audio_stream: str | None,
+    expected_state: SwitchStates,
+) -> None:
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.audio_stream = audio_stream
+    isp.attributes.dts_dialog_norm = True
+
+    update = sync_state(isp, monkeypatch, SwitchType.DTS_DIALOG_NORM)
 
     update.assert_called_once_with({SwitchAttr.STATE: expected_state})

@@ -177,6 +177,14 @@ class StormAudioDevice(PersistentConnectionDevice):
                 )
                 return True
             case (
+                StormAudioResponses.DTS_DIALOG_NORM_ON
+                | StormAudioResponses.DTS_DIALOG_NORM_OFF
+            ):
+                attributes.dts_dialog_norm = (
+                    message == StormAudioResponses.DTS_DIALOG_NORM_ON
+                )
+                return True
+            case (
                 StormAudioResponses.PROC_STATE_OFF
                 | StormAudioResponses.PROC_STATE_INDETERMINATE
             ):
@@ -881,6 +889,24 @@ class StormAudioDevice(PersistentConnectionDevice):
     async def dolby_virtualizer_toggle(self) -> None:
         """Toggle the Dolby Virtualizer."""
         await self._send_command(StormAudioCommands.DOLBY_VIRTUALIZER_TOGGLE)
+
+    async def dts_dialog_norm_on(self) -> None:
+        """Set the DTS Dialog Normalization to on."""
+        await self._send_and_wait(
+            StormAudioCommands.DTS_DIALOG_NORM_ON,
+            response=StormAudioResponses.DTS_DIALOG_NORM_ON,
+        )
+
+    async def dts_dialog_norm_off(self) -> None:
+        """Set the DTS Dialog Normalization to off."""
+        await self._send_and_wait(
+            StormAudioCommands.DTS_DIALOG_NORM_OFF,
+            response=StormAudioResponses.DTS_DIALOG_NORM_OFF,
+        )
+
+    async def dts_dialog_norm_toggle(self) -> None:
+        """Toggle the DTS Dialog Normalization."""
+        await self._send_command(StormAudioCommands.DTS_DIALOG_NORM_TOGGLE)
 
     # --- Custom commands from the Remote entity ---
     async def preset_x(self, preset_name: str) -> None:

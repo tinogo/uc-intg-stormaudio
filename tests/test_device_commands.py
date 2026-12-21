@@ -189,6 +189,8 @@ WAITING_COMMAND_CASES = [
     ("dolby_center_spread_off", (), ["ssp.cspread.off"]),
     ("dolby_virtualizer_on", (), ["ssp.dolbyvirtualizer.on"]),
     ("dolby_virtualizer_off", (), ["ssp.dolbyvirtualizer.off"]),
+    ("dts_dialog_norm_on", (), ["ssp.dialognorm.on"]),
+    ("dts_dialog_norm_off", (), ["ssp.dialognorm.off"]),
 ]
 
 
@@ -259,6 +261,7 @@ FIRE_AND_FORGET_CASES = [
     ("auro_strength_x", (15,), "ssp.aurostrength.[15]"),
     ("dolby_center_spread_toggle", (), "ssp.cspread.toggle"),
     ("dolby_virtualizer_toggle", (), "ssp.dolbyvirtualizer.toggle"),
+    ("dts_dialog_norm_toggle", (), "ssp.dialognorm.toggle"),
     ("custom_command", ("ssp.input.list",), "ssp.input.list"),
 ]
 

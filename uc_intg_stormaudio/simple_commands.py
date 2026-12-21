@@ -67,4 +67,7 @@ def get_simple_command_map(device: StormAudioDevice) -> dict[str, Callable]:
         SimpleCommands.DOLBY_VIRTUALIZER_ON.value: device.dolby_virtualizer_on,
         SimpleCommands.DOLBY_VIRTUALIZER_OFF.value: device.dolby_virtualizer_off,
         SimpleCommands.DOLBY_VIRTUALIZER_TOGGLE.value: device.dolby_virtualizer_toggle,
+        SimpleCommands.DTS_DIALOG_NORM_ON.value: device.dts_dialog_norm_on,
+        SimpleCommands.DTS_DIALOG_NORM_OFF.value: device.dts_dialog_norm_off,
+        SimpleCommands.DTS_DIALOG_NORM_TOGGLE.value: device.dts_dialog_norm_toggle,
     }

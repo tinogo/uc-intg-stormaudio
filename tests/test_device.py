@@ -71,6 +71,7 @@ def test_value_response(
         ("ssp.stormxt.on", "ssp.stormxt.off", "storm_xt_active"),
         ("ssp.cspread.on", "ssp.cspread.off", "dolby_center_spread"),
         ("ssp.dolbyvirtualizer.on", "ssp.dolbyvirtualizer.off", "dolby_virtualizer"),
+        ("ssp.dialognorm.on", "ssp.dialognorm.off", "dts_dialog_norm"),
     ],
 )
 def test_on_off_response(
