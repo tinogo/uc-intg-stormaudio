@@ -97,14 +97,14 @@ def test_auro_strength_is_unavailable_without_auro_matic(
     }
 
 
-def test_sound_mode_reports_the_actual_sound_mode(isp: DeviceUnderTest) -> None:
+def test_sound_mode_reports_the_preferred_sound_mode(isp: DeviceUnderTest) -> None:
     isp.attributes.state = StormAudioStates.ON
     isp.attributes.upmixer_mode_id = UpmixerMode.AURO_MATIC
     isp.attributes.actual_upmixer_mode_id = UpmixerMode.NATIVE
 
     assert get_attributes(isp, SelectType.SOUND_MODE) == {
         SelectAttr.STATE: SelectStates.ON,
-        SelectAttr.CURRENT_OPTION: "Native",
+        SelectAttr.CURRENT_OPTION: "Auro-Matic",
         SelectAttr.OPTIONS: isp.attributes.sound_mode_list,
     }
 

@@ -194,7 +194,8 @@ def test_sync_state_updates_the_attributes(
     attributes.audio_sample_rate = "48 kHz"
     attributes.sources = {"Apple TV": 3, "Blu-ray": 4}
     attributes.source_id = 4
-    attributes.actual_upmixer_mode_id = 4
+    attributes.upmixer_mode_id = 4
+    attributes.actual_upmixer_mode_id = 0
     attributes.volume = 45
     attributes.muted = True
 
