@@ -146,7 +146,12 @@ def test_unsupported_sensor_type_is_rejected(isp: DeviceUnderTest) -> None:
         (SensorType.BASS_DB, {"bass": -2}, "-2", "dB"),
         (SensorType.BRIGHTNESS_DB, {"brightness": 3}, "3", "dB"),
         (SensorType.CENTER_ENHANCE_DB, {"center_enhance": 1}, "1", "dB"),
-        (SensorType.DOLBY_MODE, {"dolby_mode_id": 2}, "Music", None),
+        (
+            SensorType.DOLBY_MODE,
+            {"actual_upmixer_mode_id": UpmixerMode.DOLBY_SURROUND, "dolby_mode_id": 2},
+            "Music",
+            None,
+        ),
         (
             SensorType.DOLBY_CENTER_SPREAD,
             {
@@ -165,7 +170,15 @@ def test_unsupported_sensor_type_is_rejected(isp: DeviceUnderTest) -> None:
             "off",
             "sound",
         ),
-        (SensorType.DOLBY_VIRTUALIZER, {"dolby_virtualizer": True}, "on", "sound"),
+        (
+            SensorType.DOLBY_VIRTUALIZER,
+            {
+                "actual_upmixer_mode_id": UpmixerMode.DOLBY_SURROUND,
+                "dolby_virtualizer": True,
+            },
+            "on",
+            "sound",
+        ),
         (
             SensorType.HDMI_1_VIDEO_STREAM,
             {"hdmi_1": HDMI_STREAM},
@@ -231,6 +244,8 @@ def test_sensor_reports_the_device_value(
         (SensorType.AURO_PRESET, {"auro_preset_id": 1}),
         (SensorType.AURO_STRENGTH, {"auro_strength": 7}),
         (SensorType.DOLBY_CENTER_SPREAD, {"dolby_center_spread": True}),
+        (SensorType.DOLBY_MODE, {"dolby_mode_id": 2}),
+        (SensorType.DOLBY_VIRTUALIZER, {"dolby_virtualizer": True}),
     ],
 )
 def test_upmixer_sensor_is_unavailable_for_other_upmixers(

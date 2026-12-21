@@ -159,11 +159,16 @@ def test_device_state_is_mapped_to_the_switch_state(
             SwitchStates.UNAVAILABLE,
         ),
         (SwitchType.DOLBY_CENTER_SPREAD, None, SwitchStates.UNAVAILABLE),
-        (SwitchType.DOLBY_VIRTUALIZER, UpmixerMode.AURO_MATIC, SwitchStates.ON),
-        (SwitchType.DOLBY_VIRTUALIZER, None, SwitchStates.ON),
+        (SwitchType.DOLBY_VIRTUALIZER, UpmixerMode.DOLBY_SURROUND, SwitchStates.ON),
+        (
+            SwitchType.DOLBY_VIRTUALIZER,
+            UpmixerMode.AURO_MATIC,
+            SwitchStates.UNAVAILABLE,
+        ),
+        (SwitchType.DOLBY_VIRTUALIZER, None, SwitchStates.UNAVAILABLE),
     ],
 )
-def test_center_spread_is_only_available_with_the_dolby_upmixer(
+def test_dolby_switches_are_only_available_with_the_dolby_upmixer(
     isp: DeviceUnderTest,
     monkeypatch: pytest.MonkeyPatch,
     switch_type: SwitchType,

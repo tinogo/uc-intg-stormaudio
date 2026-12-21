@@ -133,6 +133,7 @@ SELECT_ENTITY_CONFIG: dict[SelectType, SelectEntityConfig] = {
         current_display_getter=lambda device: device.device_attributes.dolby_mode,
         setter=lambda device, option: device.dolby_mode_x(option),
         option_parser=_parse_string_option,
+        is_available=lambda device: device.device_attributes.is_dolby_upmixer_active,
     ),
     SelectType.IMAX_MODE: SelectEntityConfig(
         name="IMAX mode",

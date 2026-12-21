@@ -77,6 +77,7 @@ SWITCH_ENTITY_CONFIG: dict[SwitchType, SwitchEntityConfig] = {
         on_command=lambda device: device.dolby_virtualizer_on(),
         off_command=lambda device: device.dolby_virtualizer_off(),
         toggle_command=lambda device: device.dolby_virtualizer_toggle(),
+        is_available=lambda device: device.device_attributes.is_dolby_upmixer_active,
     ),
     SwitchType.DTS_DIALOG_NORM: SwitchEntityConfig(
         name="DTS Dialog Normalization",
