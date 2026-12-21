@@ -183,7 +183,7 @@ class StormAudioMediaPlayer(MediaPlayer, Entity):
                 else None,
                 MediaAttr.SOURCE: self._device.device_attributes.source,
                 MediaAttr.SOURCE_LIST: self._device.device_attributes.source_list,
-                MediaAttr.SOUND_MODE: self._device.device_attributes.actual_sound_mode,
+                MediaAttr.SOUND_MODE: self._device.device_attributes.sound_mode,
                 MediaAttr.SOUND_MODE_LIST: self._device.device_attributes.sound_mode_list,
                 MediaAttr.VOLUME: self._device.device_attributes.volume,
                 MediaAttr.MUTED: self._device.device_attributes.muted,

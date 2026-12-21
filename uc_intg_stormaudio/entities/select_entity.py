@@ -166,9 +166,9 @@ SELECT_ENTITY_CONFIG: dict[SelectType, SelectEntityConfig] = {
         name="Sound mode",
         options_getter=lambda device: device.device_attributes.sound_mode_list,
         current_navigation_getter=lambda device: device.device_attributes.sound_mode,
-        current_display_getter=lambda device: (
-            device.device_attributes.actual_sound_mode
-        ),
+        # Shows the preferred mode (ssp.surroundmode), even when the processor cannot
+        # engage it; the Upmixer sensor reports the active mode (ssp.allowedmode).
+        current_display_getter=lambda device: device.device_attributes.sound_mode,
         setter=lambda device, option: device.select_sound_mode(option),
         option_parser=_parse_string_option,
     ),
