@@ -33,9 +33,11 @@ class SelectType(StrEnum):
     AURO_PRESET = "auro_preset"
     AURO_STRENGTH = "auro_strength"
     DOLBY_MODE = "dolby_mode"
+    IMAX_MODE = "imax_mode"
     LOUDNESS = "loudness"
     PRESET = "preset"
     SOUND_MODE = "sound_mode"
+    STORM_XT = "storm_xt"
 
 
 SELECT_STATE_MAPPING = {
@@ -132,6 +134,15 @@ SELECT_ENTITY_CONFIG: dict[SelectType, SelectEntityConfig] = {
         setter=lambda device, option: device.dolby_mode_x(option),
         option_parser=_parse_string_option,
     ),
+    SelectType.IMAX_MODE: SelectEntityConfig(
+        name="IMAX mode",
+        options_getter=lambda device: device.device_attributes.imax_mode_list,
+        current_navigation_getter=lambda device: device.device_attributes.imax_mode,
+        current_display_getter=lambda device: device.device_attributes.imax_mode,
+        setter=lambda device, option: device.imax_mode_x(option),
+        option_parser=_parse_string_option,
+        is_available=lambda device: device.device_attributes.is_imax_stream,
+    ),
     SelectType.LOUDNESS: SelectEntityConfig(
         name="Loudness",
         options_getter=lambda device: device.device_attributes.loudness_list,
@@ -159,6 +170,14 @@ SELECT_ENTITY_CONFIG: dict[SelectType, SelectEntityConfig] = {
             device.device_attributes.actual_sound_mode
         ),
         setter=lambda device, option: device.select_sound_mode(option),
+        option_parser=_parse_string_option,
+    ),
+    SelectType.STORM_XT: SelectEntityConfig(
+        name="StormXT",
+        options_getter=lambda device: device.device_attributes.storm_xt_list,
+        current_navigation_getter=lambda device: device.device_attributes.storm_xt,
+        current_display_getter=lambda device: device.device_attributes.storm_xt,
+        setter=lambda device, option: device.storm_xt_x(option),
         option_parser=_parse_string_option,
     ),
 }

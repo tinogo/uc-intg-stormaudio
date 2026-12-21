@@ -102,6 +102,23 @@ def test_processor_state(
     isp.push_update.assert_called_once()
 
 
+@pytest.mark.parametrize(
+    ("message", "expected_mode"),
+    [
+        ("ssp.IMAXMode.on", "On"),
+        ("ssp.IMAXMode.off", "Off"),
+        ("ssp.IMAXMode.auto", "Auto"),
+    ],
+)
+def test_imax_mode_response(
+    isp: DeviceUnderTest, message: str, expected_mode: str
+) -> None:
+    isp.handle(message)
+
+    assert isp.attributes.imax_mode == expected_mode
+    isp.push_update.assert_called_once()
+
+
 def test_processor_state_turns_off_again(isp: DeviceUnderTest) -> None:
     isp.handle("ssp.procstate.[2]", "ssp.procstate.[1]")
 
