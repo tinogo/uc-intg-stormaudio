@@ -78,4 +78,7 @@ SIMPLE_COMMAND_METHODS = {
     SimpleCommands.DOLBY_VIRTUALIZER_ON: "dolby_virtualizer_on",
     SimpleCommands.DOLBY_VIRTUALIZER_OFF: "dolby_virtualizer_off",
     SimpleCommands.DOLBY_VIRTUALIZER_TOGGLE: "dolby_virtualizer_toggle",
+    SimpleCommands.DTS_DIALOG_NORM_ON: "dts_dialog_norm_on",
+    SimpleCommands.DTS_DIALOG_NORM_OFF: "dts_dialog_norm_off",
+    SimpleCommands.DTS_DIALOG_NORM_TOGGLE: "dts_dialog_norm_toggle",
 }

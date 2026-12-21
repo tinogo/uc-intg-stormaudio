@@ -83,6 +83,9 @@ class SimpleCommands(StrEnum):
     DOLBY_VIRTUALIZER_ON = "DOLBY_VIRTUALIZER_ON"
     DOLBY_VIRTUALIZER_OFF = "DOLBY_VIRTUALIZER_OFF"
     DOLBY_VIRTUALIZER_TOGGLE = "DOLBY_VIRTUALIZER_TOGGLE"
+    DTS_DIALOG_NORM_ON = "DTS_DIALOG_NORM_ON"
+    DTS_DIALOG_NORM_OFF = "DTS_DIALOG_NORM_OFF"
+    DTS_DIALOG_NORM_TOGGLE = "DTS_DIALOG_NORM_TOGGLE"
 
 
 class ZoneSimpleCommands(StrEnum):
@@ -192,6 +195,9 @@ class StormAudioCommands(StrEnum):
     DOLBY_VIRTUALIZER_ON = "ssp.dolbyvirtualizer.on"
     DOLBY_VIRTUALIZER_OFF = "ssp.dolbyvirtualizer.off"
     DOLBY_VIRTUALIZER_TOGGLE = "ssp.dolbyvirtualizer.toggle"
+    DTS_DIALOG_NORM_ON = "ssp.dialognorm.on"
+    DTS_DIALOG_NORM_OFF = "ssp.dialognorm.off"
+    DTS_DIALOG_NORM_TOGGLE = "ssp.dialognorm.toggle"
 
 
 class StormAudioZoneCommands(StrEnum):
@@ -272,6 +278,8 @@ class StormAudioResponses(StrEnum):
     DOLBY_CENTER_SPREAD_OFF = "ssp.cspread.off"
     DOLBY_VIRTUALIZER_ON = "ssp.dolbyvirtualizer.on"
     DOLBY_VIRTUALIZER_OFF = "ssp.dolbyvirtualizer.off"
+    DTS_DIALOG_NORM_ON = "ssp.dialognorm.on"
+    DTS_DIALOG_NORM_OFF = "ssp.dialognorm.off"
     AUDIO_SAMPLE_RATE_X = "ssp.fs."
     AUDIO_STREAM_X = "ssp.stream."
     AUDIO_FORMAT_X = "ssp.format."

@@ -102,6 +102,7 @@ This integration provides the following sensors:
 This integration provides the following Switch-Entities:
 - Dolby Center Spread (only available while the Dolby Surround upmixer is active)
 - Dolby Virtualizer
+- DTS Dialog Normalization
 - StormXT
 
 ### Zone media player entity

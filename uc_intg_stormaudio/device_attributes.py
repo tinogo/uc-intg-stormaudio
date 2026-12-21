@@ -118,6 +118,7 @@ class StormAudioDeviceAttributes:
     dolby_mode_id: int | None = None
     dolby_center_spread: bool = False
     dolby_virtualizer: bool = False
+    dts_dialog_norm: bool = False
     hdmi_1: HdmiOutput = field(default_factory=HdmiOutput)
     hdmi_2: HdmiOutput = field(default_factory=HdmiOutput)
     imax_mode_id: str | None = None
@@ -225,6 +226,12 @@ class StormAudioDeviceAttributes:
     def is_auro_upmixer_active(self) -> bool:
         """Return whether the Auro-Matic upmixer is currently active."""
         return self.actual_upmixer_mode_id == UpmixerMode.AURO_MATIC
+
+    @property
+    def is_dts_or_imax_stream(self) -> bool:
+        """Return whether the current audio stream is a DTS or an IMAX stream."""
+        stream = self.audio_stream or ""
+        return "DTS" in stream or "IMAX" in stream
 
     @property
     def is_imax_stream(self) -> bool:

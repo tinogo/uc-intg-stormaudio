@@ -29,6 +29,7 @@ class SwitchType(StrEnum):
 
     DOLBY_CENTER_SPREAD = "dolby_center_spread"
     DOLBY_VIRTUALIZER = "dolby_virtualizer"
+    DTS_DIALOG_NORM = "dts_dialog_norm"
     STORM_XT = "storm_xt"
 
 
@@ -76,6 +77,14 @@ SWITCH_ENTITY_CONFIG: dict[SwitchType, SwitchEntityConfig] = {
         on_command=lambda device: device.dolby_virtualizer_on(),
         off_command=lambda device: device.dolby_virtualizer_off(),
         toggle_command=lambda device: device.dolby_virtualizer_toggle(),
+    ),
+    SwitchType.DTS_DIALOG_NORM: SwitchEntityConfig(
+        name="DTS Dialog Normalization",
+        value_getter=lambda device: device.device_attributes.dts_dialog_norm,
+        on_command=lambda device: device.dts_dialog_norm_on(),
+        off_command=lambda device: device.dts_dialog_norm_off(),
+        toggle_command=lambda device: device.dts_dialog_norm_toggle(),
+        is_available=lambda device: device.device_attributes.is_dts_or_imax_stream,
     ),
     SwitchType.STORM_XT: SwitchEntityConfig(
         name="StormXT",
