@@ -10,7 +10,7 @@ from typing import ClassVar
 from uc_intg_stormaudio.const import StormAudioStates, UpmixerMode
 
 
-def _key_for_value(mapping: dict[str, int], value: int | None) -> str | None:
+def _key_for_value[K, V](mapping: dict[K, V], value: V | None) -> K | None:
     """Return the first key mapped to the given value, or None if not found."""
     if value is None:
         return None
@@ -91,7 +91,13 @@ class StormAudioDeviceAttributes:
         2: "Music",
         3: "Night",
     }
+    imax_modes: ClassVar[dict[str, str]] = {
+        "Off": "off",
+        "On": "on",
+        "Auto": "auto",
+    }
     loudness_modes: ClassVar[dict[int, str]] = LOUDNESS_MODES
+    storm_xt_modes: ClassVar[dict[bool, str]] = {False: "Off", True: "On"}
     upmixer_modes: ClassVar[dict[str, int]] = {
         "Native": UpmixerMode.NATIVE,
         "Stereo Downmix": UpmixerMode.STEREO_DOWNMIX,
@@ -114,6 +120,7 @@ class StormAudioDeviceAttributes:
     dolby_virtualizer: bool = False
     hdmi_1: HdmiOutput = field(default_factory=HdmiOutput)
     hdmi_2: HdmiOutput = field(default_factory=HdmiOutput)
+    imax_mode_id: str | None = None
     lfe_enhance: int = 0
     loudness_mode_id: int | None = None
     muted: bool = False
@@ -148,6 +155,16 @@ class StormAudioDeviceAttributes:
     def dolby_mode_list(self) -> list[str]:
         """Returns a list of the Dolby modes."""
         return list(self.dolby_modes.values())
+
+    @property
+    def imax_mode(self) -> str | None:
+        """Returns the current IMAX mode."""
+        return _key_for_value(self.imax_modes, self.imax_mode_id)
+
+    @property
+    def imax_mode_list(self) -> list[str]:
+        """Returns a list of the IMAX modes."""
+        return list(self.imax_modes.keys())
 
     @property
     def loudness(self) -> str | None:
@@ -185,6 +202,16 @@ class StormAudioDeviceAttributes:
         return _key_for_value(self.upmixer_modes, self.actual_upmixer_mode_id)
 
     @property
+    def storm_xt(self) -> str:
+        """Returns the current StormXT setting."""
+        return self.storm_xt_modes[self.storm_xt_active]
+
+    @property
+    def storm_xt_list(self) -> list[str]:
+        """Returns a list of the StormXT settings."""
+        return list(self.storm_xt_modes.values())
+
+    @property
     def source_list(self) -> list[str]:
         """Returns a list of the available input sources."""
         return list(self.sources.keys())
@@ -198,6 +225,11 @@ class StormAudioDeviceAttributes:
     def is_auro_upmixer_active(self) -> bool:
         """Return whether the Auro-Matic upmixer is currently active."""
         return self.actual_upmixer_mode_id == UpmixerMode.AURO_MATIC
+
+    @property
+    def is_imax_stream(self) -> bool:
+        """Return whether the current audio stream is an IMAX stream."""
+        return "IMAX" in (self.audio_stream or "")
 
     @property
     def is_dolby_upmixer_active(self) -> bool:

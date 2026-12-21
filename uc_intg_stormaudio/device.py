@@ -64,7 +64,7 @@ _ZONE_VALUE_RESPONSES: dict[str, tuple[str, Callable[[Any], Any]]] = {
 }
 
 
-def _id_for_name(modes: dict[int, str], name: str) -> int | None:
+def _id_for_name[K](modes: dict[K, str], name: str) -> K | None:
     """Return the id of the mode with the given name, or None if not found."""
     return next((mode_id for mode_id, mode in modes.items() if mode == name), None)
 
@@ -150,6 +150,15 @@ class StormAudioDevice(PersistentConnectionDevice):
                 return True
             case StormAudioResponses.STORM_XT_ON | StormAudioResponses.STORM_XT_OFF:
                 attributes.storm_xt_active = message == StormAudioResponses.STORM_XT_ON
+                return True
+            case (
+                StormAudioResponses.IMAX_MODE_ON
+                | StormAudioResponses.IMAX_MODE_OFF
+                | StormAudioResponses.IMAX_MODE_AUTO
+            ):
+                attributes.imax_mode_id = message.removeprefix(
+                    StormAudioResponses.IMAX_MODE_X
+                )
                 return True
             case (
                 StormAudioResponses.DOLBY_CENTER_SPREAD_ON
@@ -781,6 +790,25 @@ class StormAudioDevice(PersistentConnectionDevice):
     async def storm_xt_toggle(self) -> None:
         """Toggle the StormXT mode."""
         await self._send_command(StormAudioCommands.STORM_XT_TOGGLE)
+
+    async def storm_xt_x(self, storm_xt_name: str) -> None:
+        """Set the StormXT mode to the setting with the given name."""
+        storm_xt_active = _id_for_name(
+            self.device_attributes.storm_xt_modes, storm_xt_name
+        )
+
+        if storm_xt_active is not None:
+            await (self.storm_xt_on() if storm_xt_active else self.storm_xt_off())
+
+    async def imax_mode_x(self, imax_mode_name: str) -> None:
+        """Set the IMAX mode to the mode with the given name."""
+        imax_mode_id = self.device_attributes.imax_modes.get(imax_mode_name)
+
+        # Fire-and-forget, since the ISP answers "ssp.IMAXMode.on" with "auto".
+        if imax_mode_id is not None:
+            await self._send_command(
+                StormAudioCommands.IMAX_MODE_X_FORMAT.format(imax_mode_id)
+            )
 
     async def auro_preset_small(self) -> None:
         """Set the Auro-Matic preset to "small"."""

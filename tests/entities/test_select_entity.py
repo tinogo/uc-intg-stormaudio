@@ -20,9 +20,11 @@ SELECT_NAMES = {
     SelectType.AURO_PRESET: "Auro-Matic Preset",
     SelectType.AURO_STRENGTH: "Auro-Matic Strength",
     SelectType.DOLBY_MODE: "Dolby mode",
+    SelectType.IMAX_MODE: "IMAX mode",
     SelectType.LOUDNESS: "Loudness",
     SelectType.PRESET: "Preset",
     SelectType.SOUND_MODE: "Sound mode",
+    SelectType.STORM_XT: "StormXT",
 }
 
 
@@ -104,6 +106,54 @@ def test_sound_mode_reports_the_actual_sound_mode(isp: DeviceUnderTest) -> None:
         SelectAttr.STATE: SelectStates.ON,
         SelectAttr.CURRENT_OPTION: "Native",
         SelectAttr.OPTIONS: isp.attributes.sound_mode_list,
+    }
+
+
+@pytest.mark.parametrize(
+    ("imax_mode_id", "expected_option"), [("auto", "Auto"), (None, None)]
+)
+def test_imax_mode_is_reported_for_imax_streams(
+    isp: DeviceUnderTest, imax_mode_id: str | None, expected_option: str | None
+) -> None:
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.audio_stream = "DTS:X IMAX"
+    isp.attributes.imax_mode_id = imax_mode_id
+
+    assert get_attributes(isp, SelectType.IMAX_MODE) == {
+        SelectAttr.STATE: SelectStates.ON,
+        SelectAttr.CURRENT_OPTION: expected_option,
+        SelectAttr.OPTIONS: ["Off", "On", "Auto"],
+    }
+
+
+@pytest.mark.parametrize("audio_stream", [None, "Dolby Atmos"])
+def test_imax_mode_is_unavailable_without_an_imax_stream(
+    isp: DeviceUnderTest, audio_stream: str | None
+) -> None:
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.audio_stream = audio_stream
+    isp.attributes.imax_mode_id = "auto"
+
+    assert get_attributes(isp, SelectType.IMAX_MODE) == {
+        SelectAttr.STATE: SelectStates.UNAVAILABLE,
+        SelectAttr.CURRENT_OPTION: None,
+        SelectAttr.OPTIONS: [],
+    }
+
+
+@pytest.mark.parametrize(
+    ("storm_xt_active", "expected_option"), [(True, "On"), (False, "Off")]
+)
+def test_storm_xt_reports_the_current_setting(
+    isp: DeviceUnderTest, storm_xt_active: bool, expected_option: str
+) -> None:
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.storm_xt_active = storm_xt_active
+
+    assert get_attributes(isp, SelectType.STORM_XT) == {
+        SelectAttr.STATE: SelectStates.ON,
+        SelectAttr.CURRENT_OPTION: expected_option,
+        SelectAttr.OPTIONS: ["Off", "On"],
     }
 
 
@@ -277,6 +327,72 @@ def test_dolby_mode_navigation(
     isp.attributes.dolby_mode_id = current
 
     status = send_command(isp, SelectType.DOLBY_MODE, cmd_id, params)
+
+    assert status == StatusCodes.OK
+    assert device_calls.mock_calls == expected_calls
+
+
+@pytest.mark.parametrize(
+    ("current", "cmd_id", "params", "expected_calls"),
+    [
+        (
+            "off",
+            SelectCommands.SELECT_OPTION,
+            {"option": "Auto"},
+            [call.imax_mode_x("Auto")],
+        ),
+        ("off", SelectCommands.SELECT_NEXT, None, [call.imax_mode_x("On")]),
+        (
+            "auto",
+            SelectCommands.SELECT_NEXT,
+            {"cycle": True},
+            [call.imax_mode_x("Off")],
+        ),
+        ("auto", SelectCommands.SELECT_PREVIOUS, None, [call.imax_mode_x("On")]),
+    ],
+)
+def test_imax_mode_navigation(
+    isp: DeviceUnderTest,
+    device_calls: MagicMock,
+    current: str,
+    cmd_id: str,
+    params: dict[str, Any] | None,
+    expected_calls: list[Any],
+) -> None:
+    isp.attributes.imax_mode_id = current
+
+    status = send_command(isp, SelectType.IMAX_MODE, cmd_id, params)
+
+    assert status == StatusCodes.OK
+    assert device_calls.mock_calls == expected_calls
+
+
+@pytest.mark.parametrize(
+    ("current", "cmd_id", "params", "expected_calls"),
+    [
+        (
+            False,
+            SelectCommands.SELECT_OPTION,
+            {"option": "On"},
+            [call.storm_xt_x("On")],
+        ),
+        (False, SelectCommands.SELECT_NEXT, None, [call.storm_xt_x("On")]),
+        (True, SelectCommands.SELECT_NEXT, None, []),
+        (True, SelectCommands.SELECT_NEXT, {"cycle": True}, [call.storm_xt_x("Off")]),
+        (True, SelectCommands.SELECT_PREVIOUS, None, [call.storm_xt_x("Off")]),
+    ],
+)
+def test_storm_xt_navigation(
+    isp: DeviceUnderTest,
+    device_calls: MagicMock,
+    current: bool,
+    cmd_id: str,
+    params: dict[str, Any] | None,
+    expected_calls: list[Any],
+) -> None:
+    isp.attributes.storm_xt_active = current
+
+    status = send_command(isp, SelectType.STORM_XT, cmd_id, params)
 
     assert status == StatusCodes.OK
     assert device_calls.mock_calls == expected_calls

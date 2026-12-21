@@ -73,9 +73,11 @@ This integration provides the following Select-Types:
 - Auro-Matic presets
 - Auro-Matic strength
 - Dolby mode
+- IMAX mode
 - Loudness
 - Presets
 - Sound mode (aka Upmixers)
+- StormXT
 
 ### Sensor entity
 
