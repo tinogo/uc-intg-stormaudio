@@ -97,6 +97,21 @@ def test_auro_strength_is_unavailable_without_auro_matic(
     }
 
 
+@pytest.mark.parametrize("upmixer_mode", [UpmixerMode.NATIVE, None])
+def test_dolby_mode_is_unavailable_without_the_dolby_upmixer(
+    isp: DeviceUnderTest, upmixer_mode: UpmixerMode | None
+) -> None:
+    isp.attributes.state = StormAudioStates.ON
+    isp.attributes.actual_upmixer_mode_id = upmixer_mode
+    isp.attributes.dolby_mode_id = 2
+
+    assert get_attributes(isp, SelectType.DOLBY_MODE) == {
+        SelectAttr.STATE: SelectStates.UNAVAILABLE,
+        SelectAttr.CURRENT_OPTION: None,
+        SelectAttr.OPTIONS: [],
+    }
+
+
 def test_sound_mode_reports_the_preferred_sound_mode(isp: DeviceUnderTest) -> None:
     isp.attributes.state = StormAudioStates.ON
     isp.attributes.upmixer_mode_id = UpmixerMode.AURO_MATIC
@@ -179,6 +194,7 @@ def test_mode_select_reports_the_current_mode(
     expected_options: list[str],
 ) -> None:
     isp.attributes.state = StormAudioStates.ON
+    isp.attributes.actual_upmixer_mode_id = UpmixerMode.DOLBY_SURROUND
     setattr(isp.attributes, attribute, mode_id)
 
     assert get_attributes(isp, select_type) == {

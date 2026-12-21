@@ -214,18 +214,23 @@ SENSOR_ENTITY_CONFIG: dict[SensorType, SensorEntityConfig] = {
     SensorType.DOLBY_MODE: SensorEntityConfig(
         name="Dolby mode",
         device_class=DeviceClasses.CUSTOM,
-        attributes_getter=lambda device: _build_sensor_attributes(
-            device,
-            device.device_attributes.dolby_mode,
+        attributes_getter=lambda device: (
+            _build_sensor_attributes(device, device.device_attributes.dolby_mode)
+            if device.device_attributes.is_dolby_upmixer_active
+            else _build_unavailable_sensor_attributes()
         ),
     ),
     SensorType.DOLBY_VIRTUALIZER: SensorEntityConfig(
         name="Dolby Virtualizer",
         device_class=DeviceClasses.BINARY,
-        attributes_getter=lambda device: _build_sensor_attributes(
-            device,
-            _format_on_off(device.device_attributes.dolby_virtualizer),
-            unit="sound",
+        attributes_getter=lambda device: (
+            _build_sensor_attributes(
+                device,
+                _format_on_off(device.device_attributes.dolby_virtualizer),
+                unit="sound",
+            )
+            if device.device_attributes.is_dolby_upmixer_active
+            else _build_unavailable_sensor_attributes()
         ),
     ),
     SensorType.HDMI_1_VIDEO_STREAM: SensorEntityConfig(
