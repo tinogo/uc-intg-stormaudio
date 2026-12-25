@@ -11,6 +11,15 @@ _Changes in the next release_
 
 ---
 
+## [1.1.1](https://github.com/tinogo/uc-intg-stormaudio/compare/v1.1.0...v1.1.1) (2026-12-25)
+
+
+### Miscellaneous
+
+* **deps:** Bump archunitpython from 1.8.1 to 1.9.0 in the python-dependencies group ([#286](https://github.com/tinogo/uc-intg-stormaudio/issues/286)) ([770336b](https://github.com/tinogo/uc-intg-stormaudio/commit/770336b1a35e408e9870958f494e28e116a67ab4))
+* **deps:** Bump ucapi-framework from 1.12.5 to 1.13.0 in the python-dependencies group ([#284](https://github.com/tinogo/uc-intg-stormaudio/issues/284)) ([b0ad17b](https://github.com/tinogo/uc-intg-stormaudio/commit/b0ad17b8cb6346c8b31e262cf3f4d3b56e53ad1b))
+* **deps:** update the lower bounds with dependabot updates ([1b1b629](https://github.com/tinogo/uc-intg-stormaudio/commit/1b1b6296442d5b58ec2c0568ff63f20ccf758577))
+
 ## [1.1.0](https://github.com/tinogo/uc-intg-stormaudio/compare/v1.0.0...v1.1.0) (2026-12-21)
 
 
